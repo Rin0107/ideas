@@ -255,7 +255,8 @@ func TestCommitChecksBuckets(t *testing.T) {
 		fakegh.Rule{Match: `commits/a/check-runs`, Out: `[{"name":"a","status":"in_progress","conclusion":null},` +
 			`{"name":"b","status":"completed","conclusion":"success"},{"name":"c","status":"completed","conclusion":"neutral"},` +
 			`{"name":"d","status":"completed","conclusion":"skipped"},{"name":"e","status":"completed","conclusion":"cancelled"},` +
-			`{"name":"f","status":"completed","conclusion":"timed_out"},{"name":"g","status":"queued","conclusion":null}]`},
+			`{"name":"f","status":"completed","conclusion":"timed_out"},{"name":"g","status":"queued","conclusion":null},` +
+			`{"name":"h","status":"in_progress","conclusion":"success"}]`},
 		fakegh.Rule{Match: `commits/b/check-runs`, Out: `{`},
 		fakegh.Rule{Match: `commits/c/check-runs`, Code: 1},
 	)
@@ -267,7 +268,7 @@ func TestCommitChecksBuckets(t *testing.T) {
 	for _, c := range cs {
 		got = append(got, c.Name+"="+c.Bucket)
 	}
-	if strings.Join(got, " ") != "a=pending b=pass c=pass d=skipping e=cancel f=fail g=pending" {
+	if strings.Join(got, " ") != "a=pending b=pass c=pass d=skipping e=cancel f=fail g=pending h=pass" {
 		t.Fatal(got)
 	}
 	if _, err := CommitChecks("o/r", "b"); err == nil || !strings.Contains(err.Error(), "読めない") {

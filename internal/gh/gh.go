@@ -105,8 +105,10 @@ func CommitChecks(repo, sha string) ([]Check, error) {
 }
 
 // bucket は check run の状態を、gh pr checks と同じ分け方 (pass / fail / pending / skipping / cancel) にする。
+// 結果 (conclusion) が付いていれば終わっている。GitHub は終わったジョブを status: in_progress のまま返すことがある
+// (2026-11-28 一票ください wk/t7 の ac-coverage: completed_at も success もあるのに in_progress。wk land が 30 分待ち続けた)。
 func bucket(status, conclusion string) string {
-	if status != "completed" {
+	if status != "completed" && conclusion == "" {
 		return "pending"
 	}
 	switch conclusion {
