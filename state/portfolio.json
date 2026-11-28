@@ -443,7 +443,8 @@
         "total": 2,
         "phase": 0
       },
-      "url": "",
+      "url": "https://kanarazu-hitori.wakuwaku-factory.workers.dev/",
+      "preview": "https://kanarazu-hitori.wakuwaku-factory.workers.dev/",
       "planned": "2026-11-28",
       "history": [
         {
@@ -460,6 +461,11 @@
           "date": "2026-11-28",
           "event": "planned",
           "note": "v0.2: 規約に同意してパスキーで始め、届いた誰かの作品を展示室で 1 点見て絵文字を 1 つ返すと、自分の作品が 1 人に回る。自分の作品ごとに何人に届いたかと絵文字の数が見える。個人が分かることは端末とサーバーの両方で止める (task 24 件)"
+        },
+        {
+          "date": "2026-11-28",
+          "event": "deployed",
+          "note": "https://kanarazu-hitori.wakuwaku-factory.workers.dev/"
         }
       ]
     }
