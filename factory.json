@@ -25,7 +25,7 @@
   "max_tokens_per_day": 5000000,
   "limits": {
     "file": "~/.local/state/wakuwaku/rate-limits.json",
-    "five_hour_max_pct": 70,
+    "five_hour_max_pct": 90,
     "seven_day_max_pct": 85,
     "max_age_minutes": 180
   },
