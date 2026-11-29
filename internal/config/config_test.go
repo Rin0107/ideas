@@ -108,8 +108,14 @@ func TestLimitsPolicy(t *testing.T) {
 		t.Fatalf("既定 = %+v", p)
 	}
 	p = Limits{FiveHourMax: 50, SevenDayMax: 60, MaxAgeMinutes: 30}.Policy()
-	if p.FiveHourMax != 50 || p.SevenDayMax != 60 || p.MaxAge != 30*time.Minute {
+	if p.FiveHourMax != 50 || p.SevenDayMax != 60 || p.MaxAge != 30*time.Minute || !p.PaceOffUntil.IsZero() {
 		t.Fatalf("指定 = %+v", p)
+	}
+	if p = (Limits{PaceOffUntil: "2026-11-30T00:00:00+09:00"}).Policy(); p.PaceOffUntil.Unix() != 1795964400 {
+		t.Fatalf("配分を見ない時刻 = %v", p.PaceOffUntil)
+	}
+	if p = (Limits{PaceOffUntil: "今日"}).Policy(); !p.PaceOffUntil.IsZero() {
+		t.Fatal("読めない時刻は配分を見る", p.PaceOffUntil)
 	}
 }
 

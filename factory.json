@@ -28,7 +28,8 @@
     "file": "~/.local/state/wakuwaku/rate-limits.json",
     "five_hour_max_pct": 70,
     "seven_day_max_pct": 85,
-    "max_age_minutes": 180
+    "max_age_minutes": 180,
+    "pace_off_until": "2026-11-30T00:00:00+09:00"
   },
   "reviewers": ["sre"],
 

@@ -34,6 +34,8 @@ type Limits struct {
 	FiveHourMax   float64 `json:"five_hour_max_pct"`
 	SevenDayMax   float64 `json:"seven_day_max_pct"`
 	MaxAgeMinutes int     `json:"max_age_minutes"`
+	// PaceOffUntil (RFC 3339、例 "2026-11-30T00:00:00+09:00") より前は週の配分を見ない (SevenDayMax までは守る)。読めなければ配分を見る
+	PaceOffUntil string `json:"pace_off_until"`
 }
 
 // Policy は Limits の既定を埋めた、工場が使ってよい範囲。
@@ -47,6 +49,9 @@ func (l Limits) Policy() limits.Policy {
 	}
 	if l.MaxAgeMinutes > 0 {
 		p.MaxAge = time.Duration(l.MaxAgeMinutes) * time.Minute
+	}
+	if t, err := time.Parse(time.RFC3339, l.PaceOffUntil); err == nil {
+		p.PaceOffUntil = t
 	}
 	return p
 }

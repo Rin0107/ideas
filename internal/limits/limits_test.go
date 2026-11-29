@@ -101,6 +101,26 @@ func TestProblem(t *testing.T) {
 	}
 }
 
+// 配分を見ない間は、目安を超えても SevenDayMax までは動く。時刻を過ぎたら目安に戻る
+func TestProblemPaceOff(t *testing.T) {
+	five := &Window{Used: 0, ResetsAt: now.Add(time.Hour).Unix()}
+	off := policy
+	off.PaceOffUntil = now.Add(time.Minute)
+	if got := Problem(reading(now, five, weekAt(60, 0.5)), now, off); got != "" {
+		t.Fatal("配分を見ない間に止めた:", got)
+	}
+	if got := Problem(reading(now, five, weekAt(80, 0.5)), now, off); !strings.Contains(got, "今の目安 80%") {
+		t.Fatal("上限は守る:", got)
+	}
+	if got := Summary(reading(now, five, weekAt(60, 0.5)), now, off); !strings.Contains(got, "今の目安 80%") {
+		t.Fatal(got)
+	}
+	off.PaceOffUntil = now
+	if got := Problem(reading(now, five, weekAt(60, 0.5)), now, off); !strings.Contains(got, "今の目安 52%") {
+		t.Fatal("時刻を過ぎたら配分に戻る:", got)
+	}
+}
+
 func TestSummary(t *testing.T) {
 	r := reading(now, &Window{Used: 23, ResetsAt: now.Add(time.Hour).Unix()}, weekAt(41, 0.5))
 	got := Summary(r, now, policy)

@@ -40,6 +40,17 @@ type Policy struct {
 	FiveHourMax float64
 	SevenDayMax float64
 	MaxAge      time.Duration
+	// PaceOffUntil より前は、週の配分 (目安) を見ず SevenDayMax まで使う (2026-11-29 持ち主「今日だけ、週次の 1 日ペースを無視する」:
+	// 夜中に PC を放っておくより、目の届く昼にまとめて回すほうが無駄がない)
+	PaceOffUntil time.Time
+}
+
+// weekTarget は now の時点で週に使ってよい割合 (配分を見ない間は SevenDayMax)。
+func (p Policy) weekTarget(w *Window, now time.Time) float64 {
+	if now.Before(p.PaceOffUntil) {
+		return p.SevenDayMax
+	}
+	return Target(w, now, p.SevenDayMax)
 }
 
 // Read は path の記録を返す。なければ nil。
@@ -85,7 +96,7 @@ func Problem(r *Reading, now time.Time, p Policy) string {
 	if u := five.UsedAt(now); u >= p.FiveHourMax {
 		return fmt.Sprintf("5 時間の利用上限を %.0f%% 使った (工場は %.0f%% まで、%s に戻る)", u, p.FiveHourMax, clock(five.ResetsAt))
 	}
-	if u, t := week.UsedAt(now), Target(week, now, p.SevenDayMax); u >= t {
+	if u, t := week.UsedAt(now), p.weekTarget(week, now); u >= t {
 		return fmt.Sprintf("週の利用上限を %.0f%% 使った (今の目安 %.0f%%、%s に戻る)", u, t, clock(week.ResetsAt))
 	}
 	return ""
@@ -96,7 +107,7 @@ func Summary(r *Reading, now time.Time, p Policy) string {
 	five, week := r.RateLimits.FiveHour, r.RateLimits.SevenDay
 	return fmt.Sprintf("5 時間 %.0f%% (工場は %.0f%% まで、%s に戻る)・週 %.0f%% (今の目安 %.0f%%、最後は %.0f%% まで、%s に戻る)",
 		five.UsedAt(now), p.FiveHourMax, clock(five.ResetsAt),
-		week.UsedAt(now), Target(week, now, p.SevenDayMax), p.SevenDayMax, clock(week.ResetsAt))
+		week.UsedAt(now), p.weekTarget(week, now), p.SevenDayMax, clock(week.ResetsAt))
 }
 
 func clock(unix int64) string { return time.Unix(unix, 0).Format("01/02 15:04") }
