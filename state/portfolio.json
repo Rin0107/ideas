@@ -474,19 +474,18 @@
     {
       "idea": "00506-kanarazu-hitori",
       "repo": "Rin0107/kanarazu-hitori",
-      "status": "evaluating",
+      "status": "iterating",
       "stack": "web-db",
       "started": "2026-11-28",
-      "milestone": "v0.2",
-      "iteration": 1,
+      "milestone": "v0.3",
+      "iteration": 2,
       "ticks": {
         "total": 25,
         "phase": 0
       },
       "url": "https://kanarazu-hitori.wakuwaku-factory.workers.dev/",
       "preview": "https://kanarazu-hitori.wakuwaku-factory.workers.dev/",
-      "verdict": "iterate",
-      "planned": "2026-11-28",
+      "planned": "2026-11-29",
       "history": [
         {
           "date": "2026-11-28",
@@ -512,6 +511,11 @@
           "date": "2026-11-29",
           "event": "evaluated",
           "note": "iterate: 主力のアプリなので drop にせず磨き続ける (体験の核が本番で動かない)"
+        },
+        {
+          "date": "2026-11-29",
+          "event": "planned",
+          "note": "v0.3: 届いた誰かの作品を展示室で見て絵文字を返すと、自分の作品も誰か一人に届き、「自分の作品」で何人に届いたかと絵文字の数が分かる。これが本番で最後まで通る (task 23 件)"
         }
       ]
     }

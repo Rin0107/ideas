@@ -553,6 +553,338 @@
       ],
       "plan": "2026-11-28"
     },
+    "29": {
+      "issue": 29,
+      "title": "絵の作品を出す (POST /api/works の kind: image) と、作者が写真を読む道 (GET /api/works/:id/photo)",
+      "branch": "wk/t29",
+      "tests": {
+        "tests/unit/plan/v0.3-00-image-api.test.ts": "e7233e0e14abcbaa040a63cc6785a15fa8bd5b69e1e7e8c757eabe2b87519fb8",
+        "tests/unit/plan/worker-harness.ts": "9edec5e6c3a61683a21d7078b6c46ed196d72ea8325dd9115420ef7f4ac60c95"
+      },
+      "paths": [
+        "src/worker/api.ts",
+        "docs/architecture.md",
+        "tests/unit/worker.test.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "絵の作品",
+          "run": "npx vitest run tests/unit/plan/v0.3-00-image-api.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-11-29"
+    },
+    "30": {
+      "issue": 30,
+      "title": "届いた作品の API (GET /api/gallery・POST /api/gallery/:id/react)",
+      "branch": "wk/t30",
+      "tests": {
+        "spec/Access.cfg": "7b23bf150df44a6e6abc2a87a27621326e66206f2edd76bad34ffe1377e023a2",
+        "spec/Access.tla": "a5f6566f40476caf77f6f0338211a325a9b9e909aabeafa26c2c9a4269e7c13b",
+        "tests/unit/plan/v0.3-01-gallery-api.test.ts": "1df33798cac2ca48e7398267675aa788aa1009262bf50a1ba8c14e5c4fd1ea4a",
+        "tests/unit/plan/worker-harness.ts": "9edec5e6c3a61683a21d7078b6c46ed196d72ea8325dd9115420ef7f4ac60c95"
+      },
+      "paths": [
+        "src/worker/api.ts",
+        "docs/architecture.md",
+        "tests/unit/worker.test.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "届いた作品の API",
+          "run": "npx vitest run tests/unit/plan/v0.3-01-gallery-api.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        29
+      ],
+      "plan": "2026-11-29"
+    },
+    "31": {
+      "issue": 31,
+      "title": "自分の作品の API (GET /api/works・DELETE /api/works/:id) と、返さない届け先の片付け (sweep)",
+      "branch": "wk/t31",
+      "tests": {
+        "tests/unit/plan/v0.3-02-mine-api.test.ts": "5a72ec6eab22b8181806b8127b4f6d954c860cfc403ccc3947714d4dd2179538",
+        "tests/unit/plan/worker-harness.ts": "9edec5e6c3a61683a21d7078b6c46ed196d72ea8325dd9115420ef7f4ac60c95"
+      },
+      "paths": [
+        "src/worker/api.ts",
+        "src/worker/index.ts",
+        "docs/architecture.md",
+        "tests/unit/worker.test.ts",
+        "tests/unit/routes.test.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "自分の作品の API",
+          "run": "npx vitest run tests/unit/plan/v0.3-02-mine-api.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        30
+      ],
+      "plan": "2026-11-29"
+    },
+    "32": {
+      "issue": 32,
+      "title": "通報の API (POST /api/gallery/:id/report)。3 人の通報で誰にも届かなくなる",
+      "branch": "wk/t32",
+      "tests": {
+        "tests/unit/plan/v0.3-03-report-api.test.ts": "f6fdd6ef0b649369b03f0e07bf2f2726793682d08baea1a647609b94e7d51d14",
+        "tests/unit/plan/worker-harness.ts": "9edec5e6c3a61683a21d7078b6c46ed196d72ea8325dd9115420ef7f4ac60c95"
+      },
+      "paths": [
+        "src/worker/api.ts",
+        "docs/architecture.md",
+        "tests/unit/worker.test.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "通報の API",
+          "run": "npx vitest run tests/unit/plan/v0.3-03-report-api.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        30
+      ],
+      "plan": "2026-11-29"
+    },
+    "33": {
+      "issue": 33,
+      "title": "API から服・コーデ・書き出しの道を外す",
+      "branch": "wk/t33",
+      "tests": {
+        "tests/unit/plan/v0.3-04a-cleanup-routes.test.ts": "ebd926413b46d5fef5c00909c9b7e93466abcc3c3d066bfb7467e70adb82874a"
+      },
+      "paths": [
+        "src/worker/api.ts",
+        "tests/unit/worker.test.ts",
+        "tests/unit/routes.test.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "道の片付け",
+          "run": "npx vitest run tests/unit/plan/v0.3-04a-cleanup-routes.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        31,
+        32
+      ],
+      "plan": "2026-11-29"
+    },
+    "34": {
+      "issue": 34,
+      "title": "服とコーデの表を消す (migrations/0003_drop_clothes.sql) と db.ts・DATA.md の片付け",
+      "branch": "wk/t34",
+      "tests": {
+        "tests/unit/plan/v0.3-04b-cleanup-db.test.ts": "85b151faf078ad69b0cbedfa09bd1a76ad3d01d8b75875eeea000eaa01abd7e1",
+        "tests/unit/plan/worker-harness.ts": "9edec5e6c3a61683a21d7078b6c46ed196d72ea8325dd9115420ef7f4ac60c95"
+      },
+      "paths": [
+        "migrations/0003_drop_clothes.sql",
+        "src/worker/db.ts",
+        "tests/unit/db.test.ts",
+        "tests/unit/worker.test.ts",
+        "DATA.md",
+        "docs/architecture.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "表の片付け",
+          "run": "npx vitest run tests/unit/plan/v0.3-04b-cleanup-db.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        33
+      ],
+      "plan": "2026-11-29"
+    },
+    "35": {
+      "issue": 35,
+      "title": "画面の側から天気・おすすめ・端末の保存を片付ける。写真の縮小は残す",
+      "branch": "wk/t35",
+      "tests": {
+        "tests/unit/plan/v0.3-05-cleanup-client.test.ts": "647f18876dd0667af3c8b64745b6e2903e8f1b1cce6a54d9aee671f57ccfe608"
+      },
+      "paths": [
+        "src/weather.ts",
+        "src/recommend.ts",
+        "src/storage.ts",
+        "src/shrink.ts",
+        "src/client.ts",
+        "src/Home.tsx",
+        "tests/unit/weather.test.ts",
+        "tests/unit/recommend.test.ts",
+        "tests/unit/storage.test.ts",
+        "tests/unit/client.test.ts",
+        "tests/unit/shrink.test.ts",
+        "DATA.md",
+        "docs/architecture.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "画面の側の片付け",
+          "run": "npx vitest run tests/unit/plan/v0.3-05-cleanup-client.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        34
+      ],
+      "plan": "2026-11-29"
+    },
+    "36": {
+      "issue": 36,
+      "title": "はじめの画面と同意の画面の見出しを「必ず一人に届く」に。説明は展示室の額に 1 文",
+      "branch": "wk/t36",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "553f9c74581113169e625de83772f7fcdbe452b38b99e95189797a9be5211aff",
+        "tests/unit/plan/v0.3-06-welcome.test.tsx": "19f6bfadc47293d56b456f3715f9e677b723379b7870f794cfd9c44ca59b2468"
+      },
+      "paths": [
+        "src/App.tsx",
+        "src/Agree.tsx",
+        "src/style.css",
+        "tests/unit/home.test.tsx",
+        "tests/unit/main.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "はじめの画面",
+          "run": "npx vitest run tests/unit/plan/v0.3-06-welcome.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-11-29"
+    },
+    "37": {
+      "issue": 37,
+      "title": "全部のタブの上に出ていたログアウト・アカウント削除を外す (設定にだけ置く)",
+      "branch": "wk/t37",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "553f9c74581113169e625de83772f7fcdbe452b38b99e95189797a9be5211aff",
+        "tests/unit/plan/v0.3-07-home-footer.test.tsx": "f2e12a0e006d0f7eaec70711530e850ca62db6d56cf025f84dacface141bcde0"
+      },
+      "paths": [
+        "src/Home.tsx",
+        "src/style.css",
+        "tests/unit/home.test.tsx",
+        "tests/unit/my-works.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "設定にだけ",
+          "run": "npx vitest run tests/unit/plan/v0.3-07-home-footer.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-11-29"
+    },
+    "38": {
+      "issue": 38,
+      "title": "作品を出したら「自分の作品」に「出しました」の知らせ",
+      "branch": "wk/t38",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "553f9c74581113169e625de83772f7fcdbe452b38b99e95189797a9be5211aff",
+        "tests/unit/plan/v0.3-08-posted-notice.test.tsx": "3de3c5b0eff0a192dcd155cc7e4ec90da910f75cc3663d565a78972f3e1923ad"
+      },
+      "paths": [
+        "src/Home.tsx",
+        "src/PostForm.tsx",
+        "src/MyWorks.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "出しましたの知らせ",
+          "run": "npx vitest run tests/unit/plan/v0.3-08-posted-notice.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        37
+      ],
+      "plan": "2026-11-29"
+    },
+    "39": {
+      "issue": 39,
+      "title": "サーバーの内部の言葉 (「見つからない」「形が違う」) を、画面では分かる文に",
+      "branch": "wk/t39",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "553f9c74581113169e625de83772f7fcdbe452b38b99e95189797a9be5211aff",
+        "tests/unit/plan/v0.3-09-friendly-errors.test.tsx": "53e7af2ed87882b0cdbc86214b9419c8903a849524888f5ce29ae87373117220"
+      },
+      "paths": [
+        "src/messages.ts",
+        "src/Gallery.tsx",
+        "src/MyWorks.tsx",
+        "src/PostForm.tsx",
+        "tests/unit/plan/v0.1-19-delete-work.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "分かる文",
+          "run": "npx vitest run tests/unit/plan/v0.3-09-friendly-errors.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        38
+      ],
+      "plan": "2026-11-29"
+    },
     "4": {
       "issue": 4,
       "title": "個人が分かる文を見つける関数 findPersonalInfo (src/pii.ts)",
@@ -576,6 +908,288 @@
         }
       ],
       "plan": "2026-11-28"
+    },
+    "40": {
+      "issue": 40,
+      "title": "届いた作品がないときの案内と「作品を出す」",
+      "branch": "wk/t40",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "553f9c74581113169e625de83772f7fcdbe452b38b99e95189797a9be5211aff",
+        "tests/unit/plan/v0.3-10-empty-gallery.test.tsx": "9479a1f42043bcc7540c5c41f3afc026e38e6026827344cb45d16dd69f9d1def"
+      },
+      "paths": [
+        "src/Gallery.tsx",
+        "src/Home.tsx",
+        "src/style.css",
+        "tests/unit/gallery.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "空のときの案内",
+          "run": "npx vitest run tests/unit/plan/v0.3-10-empty-gallery.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        39
+      ],
+      "plan": "2026-11-29"
+    },
+    "41": {
+      "issue": 41,
+      "title": "「出す」の警告は、題・文章・URL を直したら消える",
+      "branch": "wk/t41",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "553f9c74581113169e625de83772f7fcdbe452b38b99e95189797a9be5211aff",
+        "tests/unit/plan/v0.3-11-pii-clears.test.tsx": "86e0e9ebfcbb5fd20056016efde30d09f134131a95705427d6ee9676302ce7d3"
+      },
+      "paths": [
+        "src/PostForm.tsx",
+        "tests/unit/post-form.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "直すと警告が消える",
+          "run": "npx vitest run tests/unit/plan/v0.3-11-pii-clears.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        39
+      ],
+      "plan": "2026-11-29"
+    },
+    "42": {
+      "issue": 42,
+      "title": "ボタンを展示室の見た目に: 暗い地の普通のボタンと、金色の主のボタン",
+      "branch": "wk/t42",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "553f9c74581113169e625de83772f7fcdbe452b38b99e95189797a9be5211aff",
+        "tests/unit/plan/v0.3-12-buttons.test.tsx": "48c5e70791937fb50c25c8dd7aefeedcc287a2c6b184ab9172d862d0b945e27a"
+      },
+      "paths": [
+        "src/style.css",
+        "src/App.tsx",
+        "src/Agree.tsx",
+        "src/PostForm.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ボタンの見た目",
+          "run": "npx vitest run tests/unit/plan/v0.3-12-buttons.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        36,
+        37,
+        41
+      ],
+      "plan": "2026-11-29"
+    },
+    "43": {
+      "issue": 43,
+      "title": "はじめの画面に、交換の仕組みを 3 つの手順で",
+      "branch": "wk/t43",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "553f9c74581113169e625de83772f7fcdbe452b38b99e95189797a9be5211aff",
+        "tests/unit/plan/v0.3-13-how-it-works.test.tsx": "f864c9f75630277baeb7370094abbf90b8923f857b0c4b0844dccfd0734174a1"
+      },
+      "paths": [
+        "src/App.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "使い方の 3 手順",
+          "run": "npx vitest run tests/unit/plan/v0.3-13-how-it-works.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        42
+      ],
+      "plan": "2026-11-29"
+    },
+    "44": {
+      "issue": 44,
+      "title": "展示室で「返すほど、あなたの作品が先に届きます」",
+      "branch": "wk/t44",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "553f9c74581113169e625de83772f7fcdbe452b38b99e95189797a9be5211aff",
+        "tests/unit/plan/v0.3-14-exchange-hint.test.tsx": "da0ac300796fa14c2f0d1b6e6aa5f0d0b1707215f4c0b5462d683bd77214492c"
+      },
+      "paths": [
+        "src/Gallery.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "返すと先に届く",
+          "run": "npx vitest run tests/unit/plan/v0.3-14-exchange-hint.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        40,
+        42
+      ],
+      "plan": "2026-11-29"
+    },
+    "45": {
+      "issue": 45,
+      "title": "届いた絵が読めなかったら、額の紙に題と「絵を読み込めませんでした」",
+      "branch": "wk/t45",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "553f9c74581113169e625de83772f7fcdbe452b38b99e95189797a9be5211aff",
+        "tests/unit/plan/v0.3-15-image-fallback.test.tsx": "c7af1ae62e136f880a5604bd8810b326be4819bde8c4380ced21c2a717c9f3c4"
+      },
+      "paths": [
+        "src/Gallery.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "絵が読めないとき",
+          "run": "npx vitest run tests/unit/plan/v0.3-15-image-fallback.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        44
+      ],
+      "plan": "2026-11-29"
+    },
+    "46": {
+      "issue": 46,
+      "title": "「出す」に題と文章の字数 (N/20・N/400) と、URL の見本",
+      "branch": "wk/t46",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "553f9c74581113169e625de83772f7fcdbe452b38b99e95189797a9be5211aff",
+        "tests/unit/plan/v0.3-16-char-count.test.tsx": "9f361c022ff5a5a488e2cf6a4b928870c17cb404bafbf260c55397f69ddb2f88"
+      },
+      "paths": [
+        "src/PostForm.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "字数",
+          "run": "npx vitest run tests/unit/plan/v0.3-16-char-count.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        42
+      ],
+      "plan": "2026-11-29"
+    },
+    "47": {
+      "issue": 47,
+      "title": "「自分の作品」の上に「合わせて N 人に届いた」",
+      "branch": "wk/t47",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "553f9c74581113169e625de83772f7fcdbe452b38b99e95189797a9be5211aff",
+        "tests/unit/plan/v0.3-17-total-reached.test.tsx": "d73bdf03240e29a48113b6de2032b8302554fe6b4950f22b1e2bc04960b6c78b"
+      },
+      "paths": [
+        "src/MyWorks.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "合わせて何人",
+          "run": "npx vitest run tests/unit/plan/v0.3-17-total-reached.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        39
+      ],
+      "plan": "2026-11-29"
+    },
+    "48": {
+      "issue": 48,
+      "title": "「次の作品」のあと、新しい作品の札に焦点を移す",
+      "branch": "wk/t48",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "553f9c74581113169e625de83772f7fcdbe452b38b99e95189797a9be5211aff",
+        "tests/unit/plan/v0.3-18-focus-next.test.tsx": "f3771fe5f829e20a6fcb83368f9943503373376b92d0a7bf9b31b07673f627e6"
+      },
+      "paths": [
+        "src/Gallery.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "次の作品に焦点",
+          "run": "npx vitest run tests/unit/plan/v0.3-18-focus-next.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        45
+      ],
+      "plan": "2026-11-29"
+    },
+    "49": {
+      "issue": 49,
+      "title": "プライバシーポリシーに、通報・送った回数の記録・24 時間で外れる届け先を書く",
+      "branch": "wk/t49",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "553f9c74581113169e625de83772f7fcdbe452b38b99e95189797a9be5211aff",
+        "tests/unit/plan/v0.3-19-privacy-complete.test.tsx": "a98535c265d597ec14cdef5aa26100a5b1662ab5a2f34bdf70114c584f35ec5c"
+      },
+      "paths": [
+        "src/Legal.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ポリシーと DATA.md",
+          "run": "npx vitest run tests/unit/plan/v0.3-19-privacy-complete.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-11-29"
     },
     "5": {
       "issue": 5,
@@ -603,6 +1217,71 @@
         }
       ],
       "plan": "2026-11-28"
+    },
+    "50": {
+      "issue": 50,
+      "title": "使っている途中でログインが切れたら (401)、はじめの画面に戻って理由を出す",
+      "branch": "wk/t50",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "553f9c74581113169e625de83772f7fcdbe452b38b99e95189797a9be5211aff",
+        "tests/unit/plan/v0.3-20-session-expired.test.tsx": "b4898b9bb066927919206e6b1d0300943a14918f0a352246b32ce04e44c5f020"
+      },
+      "paths": [
+        "src/messages.ts",
+        "src/App.tsx",
+        "src/Home.tsx",
+        "src/Gallery.tsx",
+        "src/MyWorks.tsx",
+        "src/PostForm.tsx",
+        "tests/unit/home.test.tsx",
+        "tests/unit/gallery.test.tsx",
+        "tests/unit/my-works.test.tsx",
+        "tests/unit/post-form.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ログインが切れたら戻る",
+          "run": "npx vitest run tests/unit/plan/v0.3-20-session-expired.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        46,
+        47,
+        48
+      ],
+      "plan": "2026-11-29"
+    },
+    "51": {
+      "issue": 51,
+      "title": "作品を消したら「「題」を消しました」と知らせる",
+      "branch": "wk/t51",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "553f9c74581113169e625de83772f7fcdbe452b38b99e95189797a9be5211aff",
+        "tests/unit/plan/v0.3-21-deleted-status.test.tsx": "58dd2fc3d9c7d8c2925555f62291df68e9e6038e663fdaf94439561ff23be549"
+      },
+      "paths": [
+        "src/MyWorks.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "消しましたの知らせ",
+          "run": "npx vitest run tests/unit/plan/v0.3-21-deleted-status.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        50
+      ],
+      "plan": "2026-11-29"
     },
     "6": {
       "issue": 6,
