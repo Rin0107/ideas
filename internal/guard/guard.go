@@ -92,7 +92,32 @@ var (
 	ghRead   = regexp.MustCompile(`\bgh\s+(issue|pr|release|run|repo)\s+(list|view|diff|checks|status)\b`)
 	ghWrite  = regexp.MustCompile(`(-X|--method)\s*(POST|PUT|PATCH|DELETE)|\s-f\s|\s-F\s|--field|--raw-field|--input`)
 	segSplit = regexp.MustCompile(`\s*(\|\|?|&&|;)\s*`)
+	// 持ち主の外 (勤め先の組織など) は、読むだけでも見ない (2026-11-29 持ち主「この認証で会社のリポジトリへのアクセスは不可能だよね？」)。
+	// gh の鍵は持ち主のアカウントのものなので、入っている組織の private の repo まで届く。
+	// 組織の名前はこの (public の) repo に書けないので、「持ち主以外は全部止める」で守る
+	ghOutside = regexp.MustCompile(`\bgh\s+(search|org)\b|\bgh\s+api\b[^|;&]*(\bgraphql\b|(^|[\s/])(orgs|enterprises|search|users|teams|organizations|user/(orgs|repos|memberships|teams))\b)`)
+	ownerArg  = regexp.MustCompile(`\bgh\s+repo\s+(?:list|clone|fork|view|edit|rename|sync|set-default)\s+([\w.-]+)`)
+	ghURL     = regexp.MustCompile(`(?:github\.com|githubusercontent\.com)[:/]([\w.-]+)/`)
 )
+
+// outsideOwner は、持ち主の外の repo・組織に触れるコマンドなら理由を返す。
+func outsideOwner(cmd string, c Context) string {
+	if ghOutside.MatchString(cmd) {
+		return "組織・検索・GraphQL を見る gh は使わない (持ち主の repo の外に届く)"
+	}
+	var owners []string
+	for _, re := range []*regexp.Regexp{repoFlag, apiRepo, ownerArg, ghURL} {
+		for _, m := range re.FindAllStringSubmatch(cmd, -1) {
+			owners = append(owners, strings.SplitN(m[1], "/", 2)[0])
+		}
+	}
+	for _, o := range owners {
+		if !strings.EqualFold(o, c.Owner) {
+			return o + " は持ち主 (" + c.Owner + ") の外。読むだけでも触れない (勤め先の repo に届かないように)"
+		}
+	}
+	return ""
+}
 
 // 守りの部分に触れてよいのは、読むだけのコマンド
 var readOnly = map[string]bool{
@@ -164,7 +189,10 @@ func Bash(cmd string, c Context) string {
 	if why := postProblem(cmd, c); why != "" {
 		return why
 	}
-	// gh で書き込む repo は、工場とポートフォリオの repo だけ (読むだけなら公開 OSS も可)
+	if why := outsideOwner(cmd, c); why != "" {
+		return why
+	}
+	// gh で書き込む repo は、工場とポートフォリオの repo だけ (持ち主のほかの repo は読むだけ)
 	if ghCmd.MatchString(cmd) {
 		for _, m := range append(append(repoFlag.FindAllStringSubmatch(cmd, -1), apiRepo.FindAllStringSubmatch(cmd, -1)...), repoPos.FindAllStringSubmatch(cmd, -1)...) {
 			repo := m[1]

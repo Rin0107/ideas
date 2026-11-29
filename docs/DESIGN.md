@@ -279,6 +279,7 @@ private の repo の Actions の無料の分 (月 2,000 分) を 4 つのアプ�
 - **ほかの人の文をエージェントに読ませない**: public の repo では誰でもコメントを書ける。エージェントは `wk comments` (持ち主の本文とコメントだけ) で読み、`gh … --comments`・コメントの API は guard が止める。`wk inbox` は前から持ち主の issue だけ
 - **PR を使わない**: GitHub が自分で作るコミット (PR の試しの merge `refs/pull/N/merge`・画面での squash) は、持ち主の本名と会社のメールで作られ (アカウントのメールを隠す設定は仕事の都合でできない)、`refs/pull/*` は消せない。2026-11-28 に public の kisekae-closet で見つかり private に戻した。task は `wk land` でブランチから直接 main に入れ、CI はブランチの push で走る。guard は `gh pr create` を止める。PR を開いたことのある repo は作り直さないと public にできない
 - 新しいアプリは `wk scaffold` が public で作り、secret scanning・push protection・PR の CI の承認を入れる。配信用の repo (`wakuwaku-site`) は Cloudflare とつながるので private のまま
+- **持ち主の外には触れない** (2026-11-29): gh の鍵は持ち主のアカウントのもので、入っている組織 (勤め先) の private の repo まで届く。guard は、持ち主以外の repo・組織・検索・GraphQL に触れる `gh`・`git`・GitHub の URL を、読むだけでも止める。組織の名前はこの repo に書けないので、名指しでなく「持ち主以外は全部」。2 枚目の壁は、工場の tick に持ち主の repo だけに絞った鍵を渡すこと
 
 ---
 
