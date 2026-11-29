@@ -14,7 +14,7 @@
   "max_attempts_per_issue": 3,
   "max_open_issues": 8,
   "max_mvp_issues": 3,
-  "max_parallel": 2,
+  "max_parallel": 1,
   "max_wip": 4,
   "focus": [
     "00503-yume-nikki","00504-yofukashi-seiza","00505-ippyou-kudasai","00506-kanarazu-hitori"],
