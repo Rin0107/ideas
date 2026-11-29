@@ -17,6 +17,7 @@ git merge -q --no-edit origin/main # 先の task の merge を取り込む (受�
 - ブランチ `wk/t<N>` には、計画が書いた **受け入れテスト** が入っている。読んで、何を通せばよいかを知る
 - 前の試行のコメント (`wakuwaku factory: 試行 … が失敗`) があれば、同じ失敗をしない
 - アプリの `CLAUDE.md` を読む
+- **画面の task (role designer・画面のファイルを変える)**: 工場の `ideas_wakuwaku/<ID>/ui-mock.html` の、idea.md の `## デザイン` で選ばれた案の章を開いて (Read)、**見本と同じ見た目にする**。色・大きさ・余白は `docs/design-system.md` と `src/style.css` の変数だけを使う (生の値を書かない)。ブラウザの既定のボタンや repo 名・仕様の文を画面に残さない
 
 ## 2. 作る
 - issue の「やること」を上から順に。「変えてよいファイル」だけを変える
