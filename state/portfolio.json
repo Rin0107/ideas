@@ -474,7 +474,7 @@
     {
       "idea": "00506-kanarazu-hitori",
       "repo": "Rin0107/kanarazu-hitori",
-      "status": "iterating",
+      "status": "evaluating",
       "stack": "web-db",
       "started": "2026-11-28",
       "milestone": "v0.2",
@@ -485,6 +485,7 @@
       },
       "url": "https://kanarazu-hitori.wakuwaku-factory.workers.dev/",
       "preview": "https://kanarazu-hitori.wakuwaku-factory.workers.dev/",
+      "verdict": "iterate",
       "planned": "2026-11-28",
       "history": [
         {
@@ -506,6 +507,11 @@
           "date": "2026-11-28",
           "event": "deployed",
           "note": "https://kanarazu-hitori.wakuwaku-factory.workers.dev/"
+        },
+        {
+          "date": "2026-11-29",
+          "event": "evaluated",
+          "note": "iterate: 主力のアプリなので drop にせず磨き続ける (体験の核が本番で動かない)"
         }
       ]
     }
