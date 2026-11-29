@@ -81,6 +81,7 @@ func TestDecidePlanner(t *testing.T) {
 		{"drop", func(p *state.Project) { p.Verdict = "drop" }, state.PhaseDrop},
 		{"iterate なら計画", func(p *state.Project) { p.Verdict = "iterate"; p.Planned = today }, state.PhasePlan},
 		{"今日はもう計画した", func(p *state.Project) { p.Status = state.Iterating; p.Planned = today }, state.PhaseIdle},
+		{"今日計画したが、できる task がない", func(p *state.Project) { p.Status = state.Iterating; p.Iteration = 1; p.Planned = today }, state.PhaseEvaluate},
 		{"最初の版は評価せずに計画", func(p *state.Project) {}, state.PhasePlan},
 		{"最初の版でも計画したあとは評価", func(p *state.Project) { p.Planned = "2026-11-08" }, state.PhaseEvaluate},
 		{"磨いている途中は評価から", func(p *state.Project) { p.Status = state.Iterating; p.Iteration = 1 }, state.PhaseEvaluate},
@@ -91,7 +92,15 @@ func TestDecidePlanner(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			p := building(40) // tick の時間切れは見ない
 			c.mut(p)
-			a := Decide(Snapshot{Now: now, Cfg: v4cfg(), Meta: meta(), Planner: true, Apps: []App{{Project: p, Issues: []Issue{{Number: 3}}}}})
+			app := App{Project: p, Issues: []Issue{{Number: 3}}}
+			switch c.name {
+			case "今日はもう計画した": // まだできる task がある
+				app.Tasks = tasksFor(&state.Task{Issue: 3})
+			case "今日計画したが、できる task がない": // #2 は終わり、残りの #3 はブロック
+				app.Issues = []Issue{{Number: 3, Labels: []string{LabelBlocked}}}
+				app.Tasks = tasksFor(&state.Task{Issue: 2}, &state.Task{Issue: 3})
+			}
+			a := Decide(Snapshot{Now: now, Cfg: v4cfg(), Meta: meta(), Planner: true, Apps: []App{app}})
 			if a.Phase != c.phase || a.Phase != state.PhaseIdle && a.Repo != p.Repo || a.Reason == "" {
 				t.Fatalf("%+v", a)
 			}
@@ -142,7 +151,7 @@ func TestDecideFocusSkipsIdle(t *testing.T) {
 	waiting := func(repo, idea string) App {
 		p := building(40)
 		p.Repo, p.Idea, p.Status, p.Iteration, p.Planned = repo, idea, state.Iterating, 1, state.PlanNight(now)
-		return App{Project: p}
+		return App{Project: p, Issues: []Issue{{Number: 3}}, Tasks: tasksFor(&state.Task{Issue: 3})}
 	}
 	fresh := building(0)
 	fresh.Repo, fresh.Idea = "Rin0107/b", "00002-b"
@@ -154,7 +163,7 @@ func TestDecideFocusSkipsIdle(t *testing.T) {
 	}
 	// どれも待ちで、始めていない主力もなければ、最初の待ちの理由を返す
 	s.Apps = []App{waiting("Rin0107/a", "00001-a"), waiting("Rin0107/b", "00002-b")}
-	if a := Decide(s); a.Phase != state.PhaseIdle || a.Repo != "Rin0107/a" || a.Reason != "今夜の計画は作った" {
+	if a := Decide(s); a.Phase != state.PhaseIdle || a.Repo != "Rin0107/a" || a.Reason != "今夜の計画は作った (まだできる task がある)" {
 		t.Fatalf("%+v", a)
 	}
 }

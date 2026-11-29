@@ -16,15 +16,7 @@ func decideTask(s Snapshot) Action {
 		if len(s.Cfg.Focus) > 0 && !s.Cfg.Focus.Has(p.Idea) || s.claimed(p) || ap.Tasks == nil || p.Verdict != "" {
 			continue
 		}
-		open := map[int]bool{}
-		for _, is := range ap.Issues {
-			open[is.Number] = true
-		}
-		for _, is := range sorted(ap.Issues) {
-			t := ap.Tasks.Get(is.Number)
-			if t == nil || is.Blocked() || slices.ContainsFunc(t.After, func(n int) bool { return open[n] }) {
-				continue
-			}
+		if is, ok := doable(ap); ok {
 			return Action{Phase: state.PhaseTask, Repo: p.Repo, Idea: p.Idea, Issue: is.Number, Issues: []int{is.Number}, Role: role.ForIssue(is.Labels),
 				Reason: fmt.Sprintf("計画の task #%d", is.Number)}
 		}
@@ -32,7 +24,28 @@ func decideTask(s Snapshot) Action {
 	return Action{Phase: state.PhaseIdle, Reason: "できる task がない (残りはブロックか、先の task 待ち。次の計画を待つ)"}
 }
 
-// decidePlan は計画の実行 (v4) が作りかけのアプリ 1 つで次にやる段: 評価 → 計画。同じ日には 1 回だけ
+// doable は、先の task が終わっていて、ブロックされていない計画の task のうち、番号の小さいもの。
+func doable(ap App) (Issue, bool) {
+	if ap.Tasks == nil {
+		return Issue{}, false
+	}
+	open := map[int]bool{}
+	for _, is := range ap.Issues {
+		open[is.Number] = true
+	}
+	for _, is := range sorted(ap.Issues) {
+		t := ap.Tasks.Get(is.Number)
+		if t == nil || is.Blocked() || slices.ContainsFunc(t.After, func(n int) bool { return open[n] }) {
+			continue
+		}
+		return is, true
+	}
+	return Issue{}, false
+}
+
+// decidePlan は計画の実行 (v4) が作りかけのアプリ 1 つで次にやる段: 評価 → 計画。
+// 同じ夜に計画し直すのは、できる task がなくなったときだけ (2026-11-29 持ち主「4 つが動いて形になるところまでやりきって」:
+// 夜のうちに task を終えたり、残りが全部ブロックになったりすると、次の正午まで工場が止まっていた)
 func decidePlan(s Snapshot, ap App, a Action) Action {
 	p := ap.Project
 	if p.Status == state.Selected {
@@ -47,8 +60,8 @@ func decidePlan(s Snapshot, ap App, a Action) Action {
 		a.Phase, a.Reason = state.PhasePlan, "評価が iterate"
 		return a
 	}
-	if p.Planned == state.PlanNight(s.Now) {
-		a.Phase, a.Reason = state.PhaseIdle, "今夜の計画は作った"
+	if _, ok := doable(ap); ok && p.Planned == state.PlanNight(s.Now) {
+		a.Phase, a.Reason = state.PhaseIdle, "今夜の計画は作った (まだできる task がある)"
 		return a
 	}
 	if p.Status == state.Building && p.Iteration == 0 && p.Planned == "" {
