@@ -74,6 +74,8 @@ func TestBashDenies(t *testing.T) {
 		"gh api graphql -f query='{ viewer { organizations(first: 9) { nodes { login } } } }'",
 		"gh search repos --owner SomeCorp",
 		"gh org list",
+		"orca-ide goto --page p --url https://github.com/settings/installations",
+		"orca tab create --url https://github.com/Rin0107/ideas",
 		// お金・サービス
 		"npx wrangler deploy --plan paid",
 		"npx wrangler deploy",

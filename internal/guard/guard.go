@@ -43,6 +43,8 @@ var denyRules = []rule{
 	// public の repo (2026-11-28): コメントは誰でも書けるので、持ち主のものだけを wk comments で読む。public にするのは人だけ
 	r(`\bgh\s+(issue|pr)\s+view\b[^|;&]*(--comments|--json\s+\S*\b(comments|reviews)\b)`, "コメントは wk comments <issue> --repo <repo> で読む (public の repo では誰でも書ける。持ち主のものだけを読む)"),
 	r(`\bgh\s+api\b[^|;&]*/(comments|reviews)\b`, "コメントは wk comments <issue> --repo <repo> で読む (public の repo では誰でも書ける。持ち主のものだけを読む)"),
+	// Orca のブラウザは持ち主の GitHub にログインしたままで、勤め先の組織まで届く (2026-11-29 持ち主「orcaブラウザのgithub使わないで」)
+	r(`\borca(-ide|-dev)?\b[^|;&]*github\.com`, "Orca のブラウザで GitHub を開かない (勤め先の組織まで届く)。GitHub は gh で"),
 	r(`\bwk\s+publicize\b`, "repo を public にするのは人だけ (wk publicize)"),
 	r(`\bgh\s+api\b[^|;&]*(-X|--method)\s*DELETE`, "API での削除は禁止"),
 	r(`\bgh\s+api\s+graphql\b[^|;&]*\bmutation\b`, "GraphQL での書き込みは禁止"),
