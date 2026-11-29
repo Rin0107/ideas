@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os/exec"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -24,7 +25,20 @@ func Run(dir, name string, args ...string) (string, error) {
 	return out.String(), nil
 }
 
-func GH(args ...string) (string, error) { return Run("", "gh", args...) }
+// GH は gh を動かす。引数の家のパス (/home/<名前>/…) は ~ にする: issue・PR・リリースの文は public の repo で誰でも読め、
+// 編集の履歴も残る (2026-11-29 wk:incident の本文に STOP のパスが出て、wk audit が見つけた)。wk は gh に手元のファイルのパスを渡さない
+func GH(args ...string) (string, error) { return Run("", "gh", Redact(args)...) }
+
+var homePath = regexp.MustCompile(`(?:/home|/Users)/[^/\s"'\x60:)]+`)
+
+// Redact は args の家のパスを ~ にした写しを返す。
+func Redact(args []string) []string {
+	out := make([]string, len(args))
+	for i, a := range args {
+		out[i] = homePath.ReplaceAllString(a, "~")
+	}
+	return out
+}
 
 // OpenIssues はマイルストーンの open な issue。
 func OpenIssues(repo, milestone string) ([]next.Issue, error) {

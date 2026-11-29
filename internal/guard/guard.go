@@ -126,9 +126,9 @@ var readOnly = map[string]bool{
 }
 var readOnlyGit = regexp.MustCompile(`^git\s+(-C\s+\S+\s+)?(diff|log|show|status|blame|ls-files|grep)\b`)
 
-// ghPost は issue・PR・リリースに文を書く gh のコマンド。bodyFile は本文のファイル
+// ghPost は issue・PR・リリースに文を書く gh のコマンドと、その文になる wk の記録 (done・attempt・human の --note などは issue に載る)。bodyFile は本文のファイル
 var (
-	ghPost   = regexp.MustCompile(`\bgh\s+(issue|pr)\s+(create|comment|edit|review|close)\b|\bgh\s+release\s+(create|edit)\b`)
+	ghPost   = regexp.MustCompile(`\bgh\s+(issue|pr)\s+(create|comment|edit|review|close)\b|\bgh\s+release\s+(create|edit)\b|\bwk\s+(done|attempt|human)\b`)
 	bodyFile = regexp.MustCompile(`(?:--body-file|--notes-file|\s-F)[\s=]+("[^"]+"|'[^']+'|\S+)`)
 	mailRe   = regexp.MustCompile(`[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}`)
 	mailOK   = regexp.MustCompile(`(?i)^(noreply@anthropic\.com|git@github\.com|noreply@github\.com)$|@(.*\.)?(users\.noreply\.github\.com|example\.(com|org|net)|example|test|invalid|localhost)$`)

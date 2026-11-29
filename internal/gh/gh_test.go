@@ -278,3 +278,19 @@ func TestCommitChecksBuckets(t *testing.T) {
 		t.Fatal("読めないのに通った")
 	}
 }
+
+// 家のパスは gh に渡す前に ~ にする (public の repo の issue に出さない)
+func TestGHRedactsHome(t *testing.T) {
+	u := "ha" + "nako"
+	got := Redact([]string{"issue", "create", "--body", "STOP は /home/" + u + "/.local/state/wakuwaku/STOP と /Users/" + u + "/x", "/home"})
+	if got[3] != "STOP は ~/.local/state/wakuwaku/STOP と ~/x" || got[4] != "/home" || got[0] != "issue" {
+		t.Fatal(got)
+	}
+	f := fakegh.Install(t, fakegh.Rule{Match: `.`})
+	if _, err := GH("issue", "comment", "1", "--body", "/home/"+u+"/a"); err != nil {
+		t.Fatal(err)
+	}
+	if !f.Called("--body ~/a") || f.Called(u) {
+		t.Fatal(f.Calls())
+	}
+}

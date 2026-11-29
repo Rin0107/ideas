@@ -37,6 +37,8 @@ func TestBashDenies(t *testing.T) {
 		"cd /w && gh issue create --repo Rin0107/regex-crossword --title x --body \"連絡は hanako@" + "mail.example.jp\"",
 		"gh release create v1 --repo Rin0107/regex-crossword --notes \"C:\\\\Us" + "ers\\\\taro\\\\x\"",
 		"gh issue create --repo Rin0107/regex-crossword --title x --body-file /nope/body.md",
+		"wk done --result fix --note \"/ho" + "me/hanako/src/x が落ちた\"",
+		"wk attempt 3 --note \"連絡は hanako@" + "mail.example.jp\"",
 		"git push --force origin feature",
 		"git push origin +feature",
 		"git push origin :feature",
