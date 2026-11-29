@@ -320,7 +320,7 @@
     {
       "idea": "00503-yume-nikki",
       "repo": "Rin0107/yume-nikki",
-      "status": "paused",
+      "status": "iterating",
       "stack": "web-db",
       "started": "2026-11-27",
       "milestone": "v0.2",
@@ -331,7 +331,6 @@
       },
       "url": "",
       "planned": "2026-11-26",
-      "paused_from": "iterating",
       "history": [
         {
           "date": "2026-11-27",
@@ -352,6 +351,11 @@
           "date": "2026-11-28",
           "event": "paused",
           "note": "作り直した repo を public にするまで (CI が private では動かない)"
+        },
+        {
+          "date": "2026-11-29",
+          "event": "resumed",
+          "note": "持ち主が戻した"
         }
       ]
     },
