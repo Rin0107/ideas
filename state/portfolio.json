@@ -320,7 +320,7 @@
     {
       "idea": "00503-yume-nikki",
       "repo": "Rin0107/yume-nikki",
-      "status": "iterating",
+      "status": "evaluating",
       "stack": "web-db",
       "started": "2026-11-27",
       "milestone": "v0.2",
@@ -331,6 +331,7 @@
       },
       "url": "https://yume-nikki.wakuwaku-factory.workers.dev/",
       "preview": "https://yume-nikki.wakuwaku-factory.workers.dev/",
+      "verdict": "iterate",
       "planned": "2026-11-26",
       "history": [
         {
@@ -362,6 +363,11 @@
           "date": "2026-11-29",
           "event": "deployed",
           "note": "https://yume-nikki.wakuwaku-factory.workers.dev/"
+        },
+        {
+          "date": "2026-11-29",
+          "event": "evaluated",
+          "note": "iterate: 主力のアプリなので drop にせず磨き続ける (体験の核が本番で動かない)"
         }
       ]
     },
