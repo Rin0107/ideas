@@ -329,7 +329,8 @@
         "total": 7,
         "phase": 0
       },
-      "url": "",
+      "url": "https://yume-nikki.wakuwaku-factory.workers.dev/",
+      "preview": "https://yume-nikki.wakuwaku-factory.workers.dev/",
       "planned": "2026-11-26",
       "history": [
         {
@@ -356,6 +357,11 @@
           "date": "2026-11-29",
           "event": "resumed",
           "note": "持ち主が戻した"
+        },
+        {
+          "date": "2026-11-29",
+          "event": "deployed",
+          "note": "https://yume-nikki.wakuwaku-factory.workers.dev/"
         }
       ]
     },
