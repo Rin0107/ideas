@@ -587,6 +587,313 @@
       ],
       "plan": "2026-11-28"
     },
+    "40": {
+      "issue": 40,
+      "title": "空と一言の API (GET /api/sky と PUT・DELETE /api/word)",
+      "branch": "wk/t40",
+      "tests": {
+        "tests/unit/plan/v0.1-05-sky-api.test.ts": "013a424d2ae89d1f29dbdfb097860c56b2008b153358a2ea0ef00b47f8ec2d4a",
+        "tests/unit/plan/v0.1-06-word-api.test.ts": "e15dd12287dd3e90dd56f31cc7ca4cf5e864d6da63007c5d1a1760d7422b4ecc",
+        "tests/unit/plan/worker-harness.ts": "212af7291e9ad6e463707182913b8e318ecb78013f1e2ce9e6b14db03de8d9de"
+      },
+      "paths": [
+        "src/worker/stars.ts",
+        "src/worker/index.ts",
+        "tests/unit/stars.test.ts",
+        "docs/architecture.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "空を読む API",
+          "run": "npx vitest run tests/unit/plan/v0.1-05-sky-api.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "一言の API",
+          "run": "npx vitest run tests/unit/plan/v0.1-06-word-api.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-11-29"
+    },
+    "41": {
+      "issue": 41,
+      "title": "App を作り直す: 初めてのときの同意と地方の画面 (src/Consent.tsx)。服の画面を外す",
+      "branch": "wk/t41",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "03b6daa53dd541552d9ba89de114e23401b495720ec59ac32489df1fd389b5b9",
+        "tests/unit/plan/v0.1-11-consent.test.tsx": "a7e4cc8cedd5b847ff5cb0dea818770604d53d91b6684d12de54286bf9048ebb"
+      },
+      "paths": [
+        "src/App.tsx",
+        "src/Consent.tsx",
+        "src/SkyScreen.tsx",
+        "src/style.css",
+        "tests/unit/app.test.tsx",
+        "tests/unit/main.test.tsx",
+        "tests/unit/consent.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "同意と地方の画面",
+          "run": "npx vitest run tests/unit/plan/v0.1-11-consent.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-11-29"
+    },
+    "42": {
+      "issue": 42,
+      "title": "利用規約とプライバシーポリシーの画面 (src/Legal.tsx)",
+      "branch": "wk/t42",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "03b6daa53dd541552d9ba89de114e23401b495720ec59ac32489df1fd389b5b9",
+        "tests/unit/plan/v0.1-10-legal.test.tsx": "25fb312d34dcda8fb9a6262d6a4b44c2f0681a31463cbf8966f13206fcebb3b3"
+      },
+      "paths": [
+        "src/Legal.tsx",
+        "src/Consent.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/legal.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "規約とポリシーの画面",
+          "run": "npx vitest run tests/unit/plan/v0.1-10-legal.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        41
+      ],
+      "plan": "2026-11-29"
+    },
+    "43": {
+      "issue": 43,
+      "title": "空の画面 (src/SkyScreen.tsx): 人数・自分の星・まばらな星・明るさと大きさ",
+      "branch": "wk/t43",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "03b6daa53dd541552d9ba89de114e23401b495720ec59ac32489df1fd389b5b9",
+        "tests/unit/plan/v0.1-12-sky-screen.test.tsx": "0aa0c9fab36f8c4b72176d789fc0999aa3a8f34d6f6301b256a55d065634f6e0"
+      },
+      "paths": [
+        "src/SkyScreen.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/sky-screen.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "空の画面",
+          "run": "npx vitest run tests/unit/plan/v0.1-12-sky-screen.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        41
+      ],
+      "plan": "2026-11-29"
+    },
+    "44": {
+      "issue": 44,
+      "title": "空をドラッグで動かす・端は反対側へ・「自分の星へ戻る」(◎)",
+      "branch": "wk/t44",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "03b6daa53dd541552d9ba89de114e23401b495720ec59ac32489df1fd389b5b9",
+        "tests/unit/plan/v0.1-13-drag.test.tsx": "a0cf807f44136f7e821e11139b279c08f32e7f136495883b6a338d8458554735"
+      },
+      "paths": [
+        "src/SkyScreen.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/sky-screen.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "空を動かす・戻る",
+          "run": "npx vitest run tests/unit/plan/v0.1-13-drag.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        43
+      ],
+      "plan": "2026-11-29"
+    },
+    "45": {
+      "issue": 45,
+      "title": "吹き出し: 真ん中の星の一言が自動で出る・押した星・「わたし」と「こんばんは」",
+      "branch": "wk/t45",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "03b6daa53dd541552d9ba89de114e23401b495720ec59ac32489df1fd389b5b9",
+        "tests/unit/plan/v0.1-14-bubble.test.tsx": "a3460ea8a975fadecb8f6cbfd755299a505022f492545807ff2c988b3d7c5eeb"
+      },
+      "paths": [
+        "src/SkyScreen.tsx",
+        "src/Bubble.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/bubble.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "吹き出し",
+          "run": "npx vitest run tests/unit/plan/v0.1-14-bubble.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        44
+      ],
+      "plan": "2026-11-29"
+    },
+    "46": {
+      "issue": 46,
+      "title": "吹き出しが変に折り返さない (1 行の見出し・⋯ は右端・行の長さをそろえる)",
+      "branch": "wk/t46",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "03b6daa53dd541552d9ba89de114e23401b495720ec59ac32489df1fd389b5b9",
+        "tests/unit/plan/v0.1-15-bubble-style.test.tsx": "9cd71b0fea7d080ef5d66c3b51cf4a4b9f3b82c8ed9a1839d9cb51a08b9c8bab"
+      },
+      "paths": [
+        "src/Bubble.tsx",
+        "src/SkyScreen.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/bubble.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "吹き出しの形",
+          "run": "npx vitest run tests/unit/plan/v0.1-15-bubble-style.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        45
+      ],
+      "plan": "2026-11-29"
+    },
+    "47": {
+      "issue": 47,
+      "title": "⋯ のそばの小さなメニューで「非表示」・元に戻す",
+      "branch": "wk/t47",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "03b6daa53dd541552d9ba89de114e23401b495720ec59ac32489df1fd389b5b9",
+        "tests/unit/plan/v0.1-16-hide.test.tsx": "deade0d47ca304206f6049e04586d8e588220a9162ec4bc0cf00e24e71a7402b"
+      },
+      "paths": [
+        "src/Bubble.tsx",
+        "src/SkyScreen.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/bubble.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "非表示",
+          "run": "npx vitest run tests/unit/plan/v0.1-16-hide.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        46
+      ],
+      "plan": "2026-11-29"
+    },
+    "48": {
+      "issue": 48,
+      "title": "一言を置く欄 (25 字・字数・個人情報の検査・入れ替え・消す)",
+      "branch": "wk/t48",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "03b6daa53dd541552d9ba89de114e23401b495720ec59ac32489df1fd389b5b9",
+        "tests/unit/plan/v0.1-17-word-ui.test.tsx": "8d32e1d336802749bd178fc4b503d7ebb5ee1dd64cbcf5ce1c9b05624a3a5189"
+      },
+      "paths": [
+        "src/WordForm.tsx",
+        "src/SkyScreen.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/word-form.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "一言を置く",
+          "run": "npx vitest run tests/unit/plan/v0.1-17-word-ui.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        40,
+        45
+      ],
+      "plan": "2026-11-29"
+    },
+    "49": {
+      "issue": 49,
+      "title": "開いているあいだ星を灯し続け、空を新しくする (hello 2 分・sky 1 分)",
+      "branch": "wk/t49",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "03b6daa53dd541552d9ba89de114e23401b495720ec59ac32489df1fd389b5b9",
+        "tests/unit/plan/v0.1-18-heartbeat.test.tsx": "298833e342f94418dd2d8017057d436e33eed1a39e4d5d1b0b2daa57185732f2"
+      },
+      "paths": [
+        "src/SkyScreen.tsx",
+        "docs/runbook.md",
+        "tests/unit/sky-screen.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "灯し続ける",
+          "run": "npx vitest run tests/unit/plan/v0.1-18-heartbeat.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        43
+      ],
+      "plan": "2026-11-29"
+    },
     "5": {
       "issue": 5,
       "title": "地方の一覧・となり・明るさの段 (src/regions.ts) と規約の版 (src/terms.ts)",
@@ -611,6 +918,335 @@
         }
       ],
       "plan": "2026-11-28"
+    },
+    "50": {
+      "issue": 50,
+      "title": "昼の空と雲 (data-sky・theme-color・「人がいます」)",
+      "branch": "wk/t50",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "03b6daa53dd541552d9ba89de114e23401b495720ec59ac32489df1fd389b5b9",
+        "tests/unit/plan/v0.1-19-day.test.tsx": "0249b72b0e963af6f557ab25bee9c44777ea66cd3a5c73b70d6f82495476df00"
+      },
+      "paths": [
+        "src/SkyScreen.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/sky-screen.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "昼の空と雲",
+          "run": "npx vitest run tests/unit/plan/v0.1-19-day.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        43
+      ],
+      "plan": "2026-11-29"
+    },
+    "51": {
+      "issue": 51,
+      "title": "設定のシート: 地方を変える・規約とポリシー・非表示をすべて戻す",
+      "branch": "wk/t51",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "03b6daa53dd541552d9ba89de114e23401b495720ec59ac32489df1fd389b5b9",
+        "tests/unit/plan/v0.1-20-settings.test.tsx": "0742803e83ee7d9dc212cbd0a5ccb8b8f9012f0feaab29e32ed2e27a2825ef62"
+      },
+      "paths": [
+        "src/Settings.tsx",
+        "src/RegionPicker.tsx",
+        "src/Consent.tsx",
+        "src/SkyScreen.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/settings.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "設定のシート",
+          "run": "npx vitest run tests/unit/plan/v0.1-20-settings.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        42,
+        47
+      ],
+      "plan": "2026-11-29"
+    },
+    "52": {
+      "issue": 52,
+      "title": "画面の側から天気・おすすめ・写真の縮小・パスキーを片付ける",
+      "branch": "wk/t52",
+      "tests": {
+        "tests/unit/plan/v0.1-21-cleanup-client.test.ts": "daa50f6d19fe9e57946280df4b8fc0cc53729bfea4f500e41f650ee5e6ac10b1"
+      },
+      "paths": [
+        "src/weather.ts",
+        "src/recommend.ts",
+        "src/shrink.ts",
+        "src/passkey.ts",
+        "src/client.ts",
+        "src/App.tsx",
+        "tests/unit/weather.test.ts",
+        "tests/unit/recommend.test.ts",
+        "tests/unit/shrink.test.ts",
+        "tests/unit/client.test.ts",
+        "spec/recommend.smt2",
+        "DATA.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "画面の側の片付け",
+          "run": "npx vitest run tests/unit/plan/v0.1-21-cleanup-client.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        41
+      ],
+      "plan": "2026-11-29"
+    },
+    "53": {
+      "issue": 53,
+      "title": "サーバーから服・コーデを片付ける (migrations/0003_drop_clothes.sql)",
+      "branch": "wk/t53",
+      "tests": {
+        "tests/unit/plan/v0.1-22-cleanup-server.test.ts": "c7d1c634f7b1287bb59a39f35541f16f1229671846c23e78e3704dc0b4f88249",
+        "tests/unit/plan/worker-harness.ts": "212af7291e9ad6e463707182913b8e318ecb78013f1e2ce9e6b14db03de8d9de"
+      },
+      "paths": [
+        "migrations/0003_drop_clothes.sql",
+        "src/worker/api.ts",
+        "src/worker/db.ts",
+        "tests/unit/worker.test.ts",
+        "tests/unit/db.test.ts",
+        "tests/unit/routes.test.ts",
+        "tests/unit/stars.test.ts",
+        "DATA.md",
+        "docs/architecture.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "サーバーの片付け",
+          "run": "npx vitest run tests/unit/plan/v0.1-22-cleanup-server.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        40,
+        52
+      ],
+      "plan": "2026-11-29"
+    },
+    "54": {
+      "issue": 54,
+      "title": "ホームに追加したときの名前と色・端末の切り欠きを避ける",
+      "branch": "wk/t54",
+      "tests": {
+        "tests/unit/plan/v0.1-23-home-screen.test.ts": "cbf00cac6dd9c92dbf45ee33d03c75ee9e395e2daa3fed3e01aeafa507da45a3"
+      },
+      "paths": [
+        "public/manifest.webmanifest",
+        "index.html",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ホーム画面の名前と色",
+          "run": "npx vitest run tests/unit/plan/v0.1-23-home-screen.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        43
+      ],
+      "plan": "2026-11-29"
+    },
+    "55": {
+      "issue": 55,
+      "title": "サーバーからパスキーのログインとセッションを外す (auth.ts・session.ts・@simplewebauthn)",
+      "branch": "wk/t55",
+      "tests": {
+        "tests/unit/plan/v0.2-24-no-login.test.ts": "7756716528d67409a8d5cd8f5386d86f5b21c8b97d1164c0fbdea3c0e292fe32",
+        "tests/unit/plan/worker-harness.ts": "212af7291e9ad6e463707182913b8e318ecb78013f1e2ce9e6b14db03de8d9de"
+      },
+      "paths": [
+        "src/worker/index.ts",
+        "src/worker/ids.ts",
+        "src/worker/stars.ts",
+        "src/worker/api.ts",
+        "src/worker/auth.ts",
+        "src/worker/session.ts",
+        "tests/unit/auth.test.ts",
+        "tests/unit/session.test.ts",
+        "tests/unit/worker.test.ts",
+        "tests/unit/routes.test.ts",
+        "tests/unit/stars.test.ts",
+        "package.json",
+        "package-lock.json",
+        "docs/architecture.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ログインがない",
+          "run": "npx vitest run tests/unit/plan/v0.2-24-no-login.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        52,
+        53
+      ],
+      "plan": "2026-11-29"
+    },
+    "56": {
+      "issue": 56,
+      "title": "ログインの表と写真の検査を片付ける (migrations/0004_drop_login.sql)",
+      "branch": "wk/t56",
+      "tests": {
+        "tests/unit/plan/v0.2-25-drop-login-tables.test.ts": "b300724d63a14a1cf35f445ee8f0f408fe36707717607af27f68facb54f4bf64"
+      },
+      "paths": [
+        "migrations/0004_drop_login.sql",
+        "src/worker/db.ts",
+        "src/worker/photo.ts",
+        "src/worker/api.ts",
+        "tests/unit/photo.test.ts",
+        "tests/unit/db.test.ts",
+        "DATA.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ログインの表がない",
+          "run": "npx vitest run tests/unit/plan/v0.2-25-drop-login-tables.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        55
+      ],
+      "plan": "2026-11-29"
+    },
+    "57": {
+      "issue": 57,
+      "title": "開いた瞬間に自分の星がふわっと灯る (light-up)",
+      "branch": "wk/t57",
+      "tests": {
+        "tests/unit/plan/v0.2-26-light-up.test.ts": "677f34427551de4dead6a3d26c7cbefd39212750abbc4d80f681fbc95b3039ca"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "自分の星が灯る",
+          "run": "npx vitest run tests/unit/plan/v0.2-26-light-up.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        43
+      ],
+      "plan": "2026-11-29"
+    },
+    "58": {
+      "issue": 58,
+      "title": "読み上げでも人数と一言が伝わる (aria-live・星のボタン)",
+      "branch": "wk/t58",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "03b6daa53dd541552d9ba89de114e23401b495720ec59ac32489df1fd389b5b9",
+        "tests/unit/plan/v0.2-27-live.test.tsx": "214d4991b756370f95d9f12c53b6eaa38ccc860232b90332c29cde21d0c50cd0"
+      },
+      "paths": [
+        "src/SkyScreen.tsx",
+        "src/Bubble.tsx",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "読み上げ",
+          "run": "npx vitest run tests/unit/plan/v0.2-27-live.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        45
+      ],
+      "plan": "2026-11-29"
+    },
+    "59": {
+      "issue": 59,
+      "title": "画面がサーバーに聞くのは hello と sky だけ (me・ログインを呼ばない)",
+      "branch": "wk/t59",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "03b6daa53dd541552d9ba89de114e23401b495720ec59ac32489df1fd389b5b9",
+        "tests/unit/plan/v0.2-28-calls.test.tsx": "f3b3b6105bb8b88c24ba7fc9fccba66649ed64abafa43a354aad3f050518f13d"
+      },
+      "paths": [
+        "src/App.tsx",
+        "src/main.tsx",
+        "src/client.ts",
+        "src/Consent.tsx",
+        "src/SkyScreen.tsx",
+        "tests/unit/main.test.tsx",
+        "tests/unit/client.test.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "呼ぶのは hello と sky だけ",
+          "run": "npx vitest run tests/unit/plan/v0.2-28-calls.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        41,
+        49
+      ],
+      "plan": "2026-11-29"
     },
     "6": {
       "issue": 6,
