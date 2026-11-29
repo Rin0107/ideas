@@ -320,18 +320,17 @@
     {
       "idea": "00503-yume-nikki",
       "repo": "Rin0107/yume-nikki",
-      "status": "evaluating",
+      "status": "iterating",
       "stack": "web-db",
       "started": "2026-11-27",
-      "milestone": "v0.3",
-      "iteration": 2,
+      "milestone": "v0.4",
+      "iteration": 3,
       "ticks": {
         "total": 25,
         "phase": 0
       },
       "url": "https://yume-nikki.wakuwaku-factory.workers.dev/",
       "preview": "https://yume-nikki.wakuwaku-factory.workers.dev/",
-      "verdict": "iterate",
       "planned": "2026-11-29",
       "history": [
         {
@@ -378,6 +377,11 @@
           "date": "2026-11-29",
           "event": "evaluated",
           "note": "iterate: 主力のアプリなので drop にせず磨き続ける (体験の核が本番で動かない)"
+        },
+        {
+          "date": "2026-11-29",
+          "event": "planned",
+          "note": "v0.4: [security] 雛形の服・写真の API を片付け、規約に同意しないと書けない夢の API の上で、起き抜けの夢の断片を 10 秒で日記に残して見返せる。見せたい夢だけ公開すると新着の流れに並び、絵文字のスタンプで反応できる (task 20 件)"
         }
       ]
     },
