@@ -514,19 +514,18 @@
     {
       "idea": "00506-kanarazu-hitori",
       "repo": "Rin0107/kanarazu-hitori",
-      "status": "evaluating",
+      "status": "iterating",
       "stack": "web-db",
       "started": "2026-11-28",
-      "milestone": "v0.3",
-      "iteration": 2,
+      "milestone": "v0.4",
+      "iteration": 3,
       "ticks": {
         "total": 30,
         "phase": 0
       },
       "url": "https://kanarazu-hitori.wakuwaku-factory.workers.dev/",
       "preview": "https://kanarazu-hitori.wakuwaku-factory.workers.dev/",
-      "verdict": "iterate",
-      "planned": "2026-11-29",
+      "planned": "2026-11-30",
       "history": [
         {
           "date": "2026-11-28",
@@ -562,6 +561,11 @@
           "date": "2026-11-30",
           "event": "evaluated",
           "note": "iterate: 主力のアプリなので drop にせず磨き続ける (体験の核が本番で動かない)"
+        },
+        {
+          "date": "2026-11-30",
+          "event": "planned",
+          "note": "v0.4: 「自分の作品」で何人に届いたかと絵文字の数が本番で見え、届いた作品を見て返す交換が一巡する。展示室のデザインシステムの上に、はじめ・同意・出す・設定の画面をそろえる (task 24 件)"
         }
       ]
     }
