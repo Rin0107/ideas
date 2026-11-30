@@ -320,19 +320,18 @@
     {
       "idea": "00503-yume-nikki",
       "repo": "Rin0107/yume-nikki",
-      "status": "evaluating",
+      "status": "iterating",
       "stack": "web-db",
       "started": "2026-11-27",
-      "milestone": "v0.4",
-      "iteration": 3,
+      "milestone": "v0.5",
+      "iteration": 4,
       "ticks": {
         "total": 33,
         "phase": 0
       },
       "url": "https://yume-nikki.wakuwaku-factory.workers.dev/",
       "preview": "https://yume-nikki.wakuwaku-factory.workers.dev/",
-      "verdict": "iterate",
-      "planned": "2026-11-29",
+      "planned": "2026-11-30",
       "history": [
         {
           "date": "2026-11-27",
@@ -388,6 +387,11 @@
           "date": "2026-11-30",
           "event": "evaluated",
           "note": "iterate: 主力のアプリなので drop にせず磨き続ける (体験の核が本番で動かない)"
+        },
+        {
+          "date": "2026-11-30",
+          "event": "planned",
+          "note": "v0.5: 見本の案 D「夜と夜明け」のデザインシステムの上に、書く・日記・みんなの夢の画面を作り、起き抜けの夢の断片を 10 秒で日記に残して見返せる。見せたい夢だけ公開すると新着の流れに並び、絵文字のスタンプで反応できる (task 20 件)"
         }
       ]
     },

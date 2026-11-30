@@ -755,6 +755,30 @@
       ],
       "plan": "2026-11-29"
     },
+    "129": {
+      "issue": 129,
+      "title": "見本の案 D「夜と夜明け」を docs/design-system.md と src/style.css に写す",
+      "branch": "wk/t129",
+      "tests": {
+        "tests/unit/plan/v0.5-00-design-system.test.ts": "fc7f0be681a8d054613edd128db87ed5bde315a776c00abe108974b996968829"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "デザインシステム",
+          "run": "npx vitest run tests/unit/plan/v0.5-00-design-system.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-11-30"
+    },
     "13": {
       "issue": 13,
       "title": "画面からサーバーを呼ぶ関数 (src/client.ts) に夢・流れ・スタンプ・通報・ミュート",
@@ -778,6 +802,358 @@
         }
       ],
       "plan": "2026-11-27"
+    },
+    "130": {
+      "issue": 130,
+      "title": "[security] 書く API は同意の確認をいちばん先に (夢・スタンプ・通報・ミュート)",
+      "branch": "wk/t130",
+      "tests": {
+        "tests/unit/plan/v0.5-09-consent-first.test.ts": "1d6a1e4ad796eca8a9f7619d92d53d5408dec888e2953571237f40aef9d913cc",
+        "tests/unit/plan/worker-harness.ts": "a425aec182aa9221fde9b294b5e3efeb02e9f32c0a81b5a384d1dd25fbc7847c"
+      },
+      "paths": [
+        "src/worker/api.ts",
+        "tests/unit/worker.test.ts",
+        "docs/architecture.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "同意が先",
+          "run": "npx vitest run tests/unit/plan/v0.5-09-consent-first.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "夢・スタンプ・通報の API (前の task)",
+          "run": "npx vitest run tests/unit/plan/v0.1-04-dream-api.test.ts tests/unit/plan/v0.1-06-stamp-api.test.ts tests/unit/plan/v0.1-07-report-mute-api.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-11-30"
+    },
+    "131": {
+      "issue": 131,
+      "title": "ようこその画面: 見出しを「夢日記」に、開発用の goal の文を一言のキャッチに",
+      "branch": "wk/t131",
+      "tests": {
+        "tests/unit/plan/v0.4-01-welcome.test.tsx": "0938e2056e35c585d76c75ced487b104f98901773edf3222961e0406a10f5646",
+        "tests/unit/plan/v0.5-06-welcome-look.test.tsx": "73a494a24b83aeb5c1f1f54976dc217753b22b46599f3c18f338e9ee57b1656e"
+      },
+      "paths": [
+        "docs/design-system.md",
+        "src/App.tsx",
+        "src/Legal.tsx",
+        "src/style.css",
+        "tests/unit/app.test.tsx",
+        "tests/unit/main.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ようこその画面",
+          "run": "npx vitest run tests/unit/plan/v0.4-01-welcome.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "ようこその画面の見た目",
+          "run": "npx vitest run tests/unit/plan/v0.5-06-welcome-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "同意 (前の task)",
+          "run": "npx vitest run tests/unit/plan/v0.1-10-agree.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        129
+      ],
+      "plan": "2026-11-30"
+    },
+    "132": {
+      "issue": 132,
+      "title": "同意の画面と、規約・ポリシーのシートを案 D の部品で組む",
+      "branch": "wk/t132",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "4be4f0187454a5210ed8de212ad69697aa7ff6cb18aaa6280089d5cd61ed7180",
+        "tests/unit/plan/v0.5-07-agree-look.test.tsx": "e72811849c30d2006f68ef892988d83b4232e17e61e8a8096c7626cae4babbf6"
+      },
+      "paths": [
+        "src/App.tsx",
+        "src/Legal.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/app.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "同意の画面の見た目",
+          "run": "npx vitest run tests/unit/plan/v0.5-07-agree-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "規約と同意 (前の task)",
+          "run": "npx vitest run tests/unit/plan/v0.1-09-legal.test.tsx tests/unit/plan/v0.1-10-agree.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        131
+      ],
+      "plan": "2026-11-30"
+    },
+    "133": {
+      "issue": 133,
+      "title": "読み込み中と失敗の表示を案 D の部品で (.empty と .notice)",
+      "branch": "wk/t133",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "4be4f0187454a5210ed8de212ad69697aa7ff6cb18aaa6280089d5cd61ed7180",
+        "tests/unit/plan/v0.5-08-error-look.test.tsx": "7840c6328930ed942e0ea9e5f8ee4b022d4c9858dde972121a60963ed2319f54"
+      },
+      "paths": [
+        "src/App.tsx",
+        "src/style.css",
+        "tests/unit/app.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "読み込み中と失敗",
+          "run": "npx vitest run tests/unit/plan/v0.5-08-error-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        129
+      ],
+      "plan": "2026-11-30"
+    },
+    "134": {
+      "issue": 134,
+      "title": "下のタブ (書く・日記・みんなの夢) と「書く」の画面。服の画面を外す",
+      "branch": "wk/t134",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "4be4f0187454a5210ed8de212ad69697aa7ff6cb18aaa6280089d5cd61ed7180",
+        "tests/unit/plan/v0.1-11-write.test.tsx": "8d1ef5fc04a712129cea4ccb9ef8da236ec345fa344beac2afca68edf9bcd820",
+        "tests/unit/plan/v0.5-01-write-look.test.tsx": "3b45711a5e2a5c5114ea6b840e4126cb90b27ca7c91e1f541e591757b1481b32"
+      },
+      "paths": [
+        "docs/design-system.md",
+        "src/App.tsx",
+        "src/Home.tsx",
+        "src/Write.tsx",
+        "src/style.css",
+        "tests/unit/app.test.tsx",
+        "tests/unit/main.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "書く画面",
+          "run": "npx vitest run tests/unit/plan/v0.1-11-write.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "書く画面の見た目",
+          "run": "npx vitest run tests/unit/plan/v0.5-01-write-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "同意 (前の task)",
+          "run": "npx vitest run tests/unit/plan/v0.1-10-agree.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        129,
+        132,
+        133
+      ],
+      "plan": "2026-11-30"
+    },
+    "135": {
+      "issue": 135,
+      "title": "日記の画面: 日付ごとに並べて、キーワードで探す",
+      "branch": "wk/t135",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "4be4f0187454a5210ed8de212ad69697aa7ff6cb18aaa6280089d5cd61ed7180",
+        "tests/unit/plan/v0.1-12-diary.test.tsx": "f56e170069d347035dc57c3c234a5143d32c634c834f97bb41ed7f22fe44c463",
+        "tests/unit/plan/v0.5-02-diary-look.test.tsx": "6f4a778ea9c23dc81c3d4635dc7165f6593db93aeba3738278c92e1b7b7eaceb"
+      },
+      "paths": [
+        "docs/design-system.md",
+        "src/Diary.tsx",
+        "src/Home.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "日記の画面",
+          "run": "npx vitest run tests/unit/plan/v0.1-12-diary.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "日記の見た目",
+          "run": "npx vitest run tests/unit/plan/v0.5-02-diary-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        134
+      ],
+      "plan": "2026-11-30"
+    },
+    "136": {
+      "issue": 136,
+      "title": "日記の夢を押すと下から「夢をなおす」シート (直す・公開範囲・消す)",
+      "branch": "wk/t136",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "4be4f0187454a5210ed8de212ad69697aa7ff6cb18aaa6280089d5cd61ed7180",
+        "tests/unit/plan/v0.1-13-edit-sheet.test.tsx": "eb0f3d564c2be802f30049b984e09f4fd9378338bdb705a365b439cf19f459b9",
+        "tests/unit/plan/v0.5-03-sheet-look.test.tsx": "72ac24730ac6a699432757068afcf1b352eb0dedf7f6ff6df1f5f7e8447ca419"
+      },
+      "paths": [
+        "src/Diary.tsx",
+        "src/EditSheet.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "なおすシート",
+          "run": "npx vitest run tests/unit/plan/v0.1-13-edit-sheet.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "シートの見た目",
+          "run": "npx vitest run tests/unit/plan/v0.5-03-sheet-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "日記 (前の task)",
+          "run": "npx vitest run tests/unit/plan/v0.1-12-diary.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        135
+      ],
+      "plan": "2026-11-30"
+    },
+    "137": {
+      "issue": 137,
+      "title": "みんなの夢の画面: 新着の流れ (ユーザー名・何分前・本文)",
+      "branch": "wk/t137",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "4be4f0187454a5210ed8de212ad69697aa7ff6cb18aaa6280089d5cd61ed7180",
+        "tests/unit/plan/v0.1-14-feed.test.tsx": "af37db8f4e465269563e72723ef0f68c50a46b27816672851f38772a361466d9",
+        "tests/unit/plan/v0.5-04-feed-look.test.tsx": "896126806cba647e16346792a86fea205811b1965969da174dd40fb2b598bc23"
+      },
+      "paths": [
+        "src/Feed.tsx",
+        "src/Home.tsx",
+        "src/style.css",
+        "src/time.ts",
+        "tests/unit/time.test.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "みんなの夢",
+          "run": "npx vitest run tests/unit/plan/v0.1-14-feed.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "流れの見た目",
+          "run": "npx vitest run tests/unit/plan/v0.5-04-feed-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        134
+      ],
+      "plan": "2026-11-30"
+    },
+    "138": {
+      "issue": 138,
+      "title": "スタンプ (絵文字 + 数の丸と「＋」の棚)",
+      "branch": "wk/t138",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "4be4f0187454a5210ed8de212ad69697aa7ff6cb18aaa6280089d5cd61ed7180",
+        "tests/unit/plan/v0.1-15-stamps-ui.test.tsx": "3ffbe09430cbecab6f7a728d70e33d6f3449cb8f88045174334141c4475bae72"
+      },
+      "paths": [
+        "src/Feed.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "スタンプの画面",
+          "run": "npx vitest run tests/unit/plan/v0.1-15-stamps-ui.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "みんなの夢 (前の task)",
+          "run": "npx vitest run tests/unit/plan/v0.1-14-feed.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        137
+      ],
+      "plan": "2026-11-30"
+    },
+    "139": {
+      "issue": 139,
+      "title": "公開の夢の「その他」から通報する・この人をミュート",
+      "branch": "wk/t139",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "4be4f0187454a5210ed8de212ad69697aa7ff6cb18aaa6280089d5cd61ed7180",
+        "tests/unit/plan/v0.1-16-report-mute-ui.test.tsx": "8d07e2bf07fc93dc5b47d162efa119c4f37e3ba578406b7145dee58c2f5bd029"
+      },
+      "paths": [
+        "src/Feed.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "通報とミュートの画面",
+          "run": "npx vitest run tests/unit/plan/v0.1-16-report-mute-ui.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "スタンプ (前の task)",
+          "run": "npx vitest run tests/unit/plan/v0.1-15-stamps-ui.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        138
+      ],
+      "plan": "2026-11-30"
     },
     "14": {
       "issue": 14,
@@ -806,6 +1182,305 @@
         }
       ],
       "plan": "2026-11-27"
+    },
+    "140": {
+      "issue": 140,
+      "title": "日記の右上の丸からアカウントのシート (ダウンロード・ログアウト・削除・規約)",
+      "branch": "wk/t140",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "4be4f0187454a5210ed8de212ad69697aa7ff6cb18aaa6280089d5cd61ed7180",
+        "tests/unit/plan/v0.1-17-account-sheet.test.tsx": "456fef9db2698e0254d6bde03ee005a35440c599c8c289ee9e8664f845659e81",
+        "tests/unit/plan/v0.5-05-account-look.test.tsx": "73de1ef315ac899ca415ff56641a354577378e75944b1338705a14f14dfc38a4"
+      },
+      "paths": [
+        "src/Account.tsx",
+        "src/Diary.tsx",
+        "src/Home.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "アカウントのシート",
+          "run": "npx vitest run tests/unit/plan/v0.1-17-account-sheet.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "アカウントのシートの見た目",
+          "run": "npx vitest run tests/unit/plan/v0.5-05-account-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "日記 (前の task)",
+          "run": "npx vitest run tests/unit/plan/v0.1-12-diary.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        135
+      ],
+      "plan": "2026-11-30"
+    },
+    "141": {
+      "issue": 141,
+      "title": "ユーザー名を変える API (PATCH /api/profile)",
+      "branch": "wk/t141",
+      "tests": {
+        "tests/unit/plan/v0.1-18-handle-api.test.ts": "1fd4dc40933f0a615107b8c3326993260415c7923ada30e0ee32cf0d6e762e70",
+        "tests/unit/plan/worker-harness.ts": "a425aec182aa9221fde9b294b5e3efeb02e9f32c0a81b5a384d1dd25fbc7847c"
+      },
+      "paths": [
+        "src/worker/db.ts",
+        "src/worker/api.ts",
+        "src/client.ts",
+        "tests/unit/db.test.ts",
+        "tests/unit/client.test.ts",
+        "docs/architecture.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ユーザー名の API",
+          "run": "npx vitest run tests/unit/plan/v0.1-18-handle-api.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-11-30"
+    },
+    "142": {
+      "issue": 142,
+      "title": "アカウントのシートでユーザー名をその場で変える",
+      "branch": "wk/t142",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "4be4f0187454a5210ed8de212ad69697aa7ff6cb18aaa6280089d5cd61ed7180",
+        "tests/unit/plan/v0.1-19-handle-ui.test.tsx": "c6ec81839423e457f6b1e0606e2f5a33b10cc35076e01e418b4e4782e055b9d1"
+      },
+      "paths": [
+        "src/Account.tsx",
+        "src/Home.tsx",
+        "src/Diary.tsx",
+        "src/App.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ユーザー名の画面",
+          "run": "npx vitest run tests/unit/plan/v0.1-19-handle-ui.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "アカウントのシート (前の task)",
+          "run": "npx vitest run tests/unit/plan/v0.1-17-account-sheet.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        140,
+        141
+      ],
+      "plan": "2026-11-30"
+    },
+    "143": {
+      "issue": 143,
+      "title": "アカウントのシートの「ミュートしたユーザー」の一覧とミュートをやめる",
+      "branch": "wk/t143",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "4be4f0187454a5210ed8de212ad69697aa7ff6cb18aaa6280089d5cd61ed7180",
+        "tests/unit/plan/v0.1-20-mute-list.test.tsx": "05758b932fde69c46e570b941725bf49e0e79b67b2c0e80c3fc5c2dab5ab1dc8"
+      },
+      "paths": [
+        "src/Account.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ミュートの一覧",
+          "run": "npx vitest run tests/unit/plan/v0.1-20-mute-list.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "アカウントのシート (前の task)",
+          "run": "npx vitest run tests/unit/plan/v0.1-17-account-sheet.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        139,
+        140
+      ],
+      "plan": "2026-11-30"
+    },
+    "144": {
+      "issue": 144,
+      "title": "夜と夜明けの色 (data-sky と theme-color) と、アカウントのシートの「地域」",
+      "branch": "wk/t144",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "4be4f0187454a5210ed8de212ad69697aa7ff6cb18aaa6280089d5cd61ed7180",
+        "tests/unit/plan/v0.1-22-sky-theme.test.tsx": "14b7bd4fde8a272a787b68c3536df42880392c86010bf96601a82622b6df0e4a"
+      },
+      "paths": [
+        "src/App.tsx",
+        "src/Home.tsx",
+        "src/Account.tsx",
+        "src/style.css",
+        "DATA.md",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "夜と夜明けの色",
+          "run": "npx vitest run tests/unit/plan/v0.1-22-sky-theme.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "アカウントのシート (前の task)",
+          "run": "npx vitest run tests/unit/plan/v0.1-17-account-sheet.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        129,
+        140
+      ],
+      "plan": "2026-11-30"
+    },
+    "145": {
+      "issue": 145,
+      "title": "ホームに追加したときの名前・色と、安全な範囲 (manifest・index.html・.tabs)",
+      "branch": "wk/t145",
+      "tests": {
+        "tests/unit/plan/v0.1-23-home-screen.test.ts": "ca6f9743749d924364de2c36f0cb989bd11210bbe3486e6226caf12eddb00565"
+      },
+      "paths": [
+        "public/manifest.webmanifest",
+        "index.html",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ホームに追加",
+          "run": "npx vitest run tests/unit/plan/v0.1-23-home-screen.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        134
+      ],
+      "plan": "2026-11-30"
+    },
+    "146": {
+      "issue": 146,
+      "title": "みんなの夢の「もっと見る」(50 件より前の夢を読んで下に足す)",
+      "branch": "wk/t146",
+      "tests": {
+        "tests/unit/plan/v0.4-02-feed-more.test.tsx": "c2cdb746778a5a2e479b1e2772ecf86497b14d4559d6507c13498ec024bfb20f"
+      },
+      "paths": [
+        "src/Feed.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "もっと見る",
+          "run": "npx vitest run tests/unit/plan/v0.4-02-feed-more.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "みんなの夢 (前の task)",
+          "run": "npx vitest run tests/unit/plan/v0.1-14-feed.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        139
+      ],
+      "plan": "2026-11-30"
+    },
+    "147": {
+      "issue": 147,
+      "title": "書いた夢がすぐ日記に並ぶ (日記を開くたびに読み直す)",
+      "branch": "wk/t147",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "4be4f0187454a5210ed8de212ad69697aa7ff6cb18aaa6280089d5cd61ed7180",
+        "tests/unit/plan/v0.5-10-write-then-diary.test.tsx": "b700d23ac500a044eb715c5372624af68bb99c1743c2b72c8460f51a6e2baa3c"
+      },
+      "paths": [
+        "src/Diary.tsx",
+        "src/Home.tsx",
+        "tests/unit/app.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "書いたら日記に出る",
+          "run": "npx vitest run tests/unit/plan/v0.5-10-write-then-diary.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "日記 (前の task)",
+          "run": "npx vitest run tests/unit/plan/v0.1-12-diary.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        135
+      ],
+      "plan": "2026-11-30"
+    },
+    "148": {
+      "issue": 148,
+      "title": "「残して公開する」で書いた夢がすぐ「みんなの夢」の先頭に出る (流れを開くたびに読み直す)",
+      "branch": "wk/t148",
+      "tests": {
+        "tests/unit/plan/app-harness.tsx": "4be4f0187454a5210ed8de212ad69697aa7ff6cb18aaa6280089d5cd61ed7180",
+        "tests/unit/plan/v0.5-11-publish-then-feed.test.tsx": "442e054bb0712f0b86a0ac5444f92ada7ca5ec00c725d4274496ff51def9b9d8"
+      },
+      "paths": [
+        "src/Feed.tsx",
+        "src/Home.tsx",
+        "tests/unit/app.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "公開したら流れに出る",
+          "run": "npx vitest run tests/unit/plan/v0.5-11-publish-then-feed.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "流れ (前の task)",
+          "run": "npx vitest run tests/unit/plan/v0.1-14-feed.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        146
+      ],
+      "plan": "2026-11-30"
     },
     "15": {
       "issue": 15,
