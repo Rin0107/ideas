@@ -31,6 +31,153 @@
       ],
       "plan": "2026-11-28"
     },
+    "100": {
+      "issue": 100,
+      "title": "同意の画面と規約・ポリシーのボタンを部品にそろえる (下線のリンク風と沈んだ「はじめる」をやめる)",
+      "branch": "wk/t100",
+      "tests": {
+        "tests/unit/plan/v0.5-18-consent-parts.test.tsx": "a2a8f8f4745a10ecb43734365e08cd280d16f97be74c85f2af53f4fa4f8bb367"
+      },
+      "paths": [
+        "src/Consent.tsx",
+        "src/Legal.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "同意の画面の部品",
+          "run": "npx vitest run tests/unit/plan/v0.5-18-consent-parts.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "夜の色 (前の受け入れテスト)",
+          "run": "npx vitest run tests/unit/plan/v0.4-09-consent-style.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        98,
+        99
+      ],
+      "plan": "2026-12-01"
+    },
+    "101": {
+      "issue": 101,
+      "title": "⚙ を線の絵 (svg、太さ 1.5) にする",
+      "branch": "wk/t101",
+      "tests": {
+        "tests/unit/plan/v0.5-19-gear.test.tsx": "139a3c924aa9f507fbb5c0744beba10e35f43b5a6960bb85454f5811dcf71c37"
+      },
+      "paths": [
+        "src/SkyScreen.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "⚙ は線の絵",
+          "run": "npx vitest run tests/unit/plan/v0.5-19-gear.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        91
+      ],
+      "plan": "2026-12-01"
+    },
+    "102": {
+      "issue": 102,
+      "title": "昼の雲を雲の形に (丸いこぶ・平らな底)、自分の雲は暖かい色",
+      "branch": "wk/t102",
+      "tests": {
+        "tests/unit/plan/v0.5-20-clouds.test.ts": "409794d9d40a76f23895753ee6cec4e044491142be5adcde98143578d9f5adb8"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "雲の形",
+          "run": "npx vitest run tests/unit/plan/v0.5-20-clouds.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "雲は 1 つの形 (前の受け入れテスト)",
+          "run": "npx vitest run tests/unit/plan/v0.1-19-day.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        87
+      ],
+      "plan": "2026-12-01"
+    },
+    "103": {
+      "issue": 103,
+      "title": "昼は「こんばんは」でなく「こんにちは」",
+      "branch": "wk/t103",
+      "tests": {
+        "tests/unit/plan/v0.5-21-day-hello.test.tsx": "7aa4bdc475ab43987a0ade8c0d199357e6a031ce8d6f689c52d5491b6e561a35"
+      },
+      "paths": [
+        "src/Bubble.tsx",
+        "src/SkyScreen.tsx",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "昼のあいさつ",
+          "run": "npx vitest run tests/unit/plan/v0.5-21-day-hello.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        90
+      ],
+      "plan": "2026-12-01"
+    },
+    "104": {
+      "issue": 104,
+      "title": "空を止めた所の近くに星がなければ、吹き出しを出さない (「わたし」が端に残らない)",
+      "branch": "wk/t104",
+      "tests": {
+        "tests/unit/plan/v0.5-22-no-near-star.test.tsx": "75e39af56eaefcb3b768ad8324495e0420f848b5934a6ad04073e348d83cb36f"
+      },
+      "paths": [
+        "src/SkyScreen.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "近くに星がなければ吹き出しなし",
+          "run": "npx vitest run tests/unit/plan/v0.5-22-no-near-star.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        103
+      ],
+      "plan": "2026-12-01"
+    },
     "11": {
       "issue": 11,
       "title": "画面からサーバーを呼ぶ関数 (src/client.ts の stars) と端末に置くもの (src/device.ts)",
@@ -1953,6 +2100,221 @@
       ],
       "plan": "2026-11-29"
     },
+    "82": {
+      "issue": 82,
+      "title": "[security] 使わないログインの道を Worker の入口 (index.ts) から外す",
+      "branch": "wk/t82",
+      "tests": {
+        "tests/unit/plan/v0.5-00-no-login-routes.test.ts": "acbbc3f4fbd416724acabc1e3cf12834366e1c06d0fa5982c16159752ffed84d"
+      },
+      "paths": [
+        "src/worker/index.ts",
+        "src/worker/api.ts",
+        "tests/unit/worker.test.ts",
+        "tests/unit/routes.test.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ログインの道が 404",
+          "run": "npx vitest run tests/unit/plan/v0.5-00-no-login-routes.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
+    },
+    "83": {
+      "issue": 83,
+      "title": "[security] プライバシーポリシーの「地方は端末の中だけ」を事実に合わせる",
+      "branch": "wk/t83",
+      "tests": {
+        "tests/unit/plan/v0.5-01-policy-truth.test.tsx": "22ec8c1b04b2df4e79c0bb7b18f5658ce50c6719893d41c01f2ad3cba84c677b"
+      },
+      "paths": [
+        "src/Legal.tsx",
+        "tests/unit/plan/v0.4-01-key-policy.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ポリシーが事実どおり",
+          "run": "npx vitest run tests/unit/plan/v0.5-01-policy-truth.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
+    },
+    "84": {
+      "issue": 84,
+      "title": "[security] DATA.md をログインなしのアプリに合わせる",
+      "branch": "wk/t84",
+      "tests": {
+        "tests/unit/plan/v0.5-02-data-md.test.ts": "b14a54161aec342513b698a369b1d5e49dac6f410475cef89fd37d489761a0a5"
+      },
+      "paths": [
+        "DATA.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "DATA.md が事実どおり",
+          "run": "npx vitest run tests/unit/plan/v0.5-02-data-md.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        82
+      ],
+      "plan": "2026-12-01"
+    },
+    "85": {
+      "issue": 85,
+      "title": "README と docs (architecture・runbook) を星と一言のアプリに合わせる",
+      "branch": "wk/t85",
+      "tests": {
+        "tests/unit/plan/v0.5-03-docs.test.ts": "5d7de5034c908baaa2cbd2fa6e4383a271e96c8212843001b9f57a0a1e93b264"
+      },
+      "paths": [
+        "README.md",
+        "docs/architecture.md",
+        "docs/runbook.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "README と docs",
+          "run": "npx vitest run tests/unit/plan/v0.5-03-docs.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        82
+      ],
+      "plan": "2026-12-01"
+    },
+    "86": {
+      "issue": 86,
+      "title": "体験の核を本物のサーバーで通す e2e (同意 → 星 → 人数 → 一言 → 個人情報で止まる → ログインは 404)",
+      "branch": "wk/t86",
+      "tests": {
+        "tests/e2e/v0.5-core.spec.ts": "272d3e10d6c7d15cdb1f1721fa27114c3e350761250b0879dfe65a91c8cd1bbd"
+      },
+      "paths": [
+        "src/SkyScreen.tsx",
+        "src/WordForm.tsx",
+        "src/Bubble.tsx",
+        "src/client.ts",
+        "src/worker/stars.ts",
+        "src/worker/index.ts",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "体験の核の e2e",
+          "run": "npx playwright test v0.5-core"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        82
+      ],
+      "plan": "2026-12-01"
+    },
+    "87": {
+      "issue": 87,
+      "title": "見本 (案 D) の色・字・角を style.css の :root と design-system.md に写す",
+      "branch": "wk/t87",
+      "tests": {
+        "tests/unit/plan/v0.5-05-tokens.test.ts": "f9b702a9d8d6cc8c0feb14cf76d262573e3463b0a90685627cd750f0f311a088",
+        "tests/unit/plan/v0.5-tokens.ts": "d3909212df9e108be9de43fcea63536d636d12f9f26d99c3730468d5e43b6c85"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "見本のトークン",
+          "run": "npx vitest run tests/unit/plan/v0.5-05-tokens.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
+    },
+    "88": {
+      "issue": 88,
+      "title": "空を見本のグラデーションに (夜は上から紺の放射、昼は上の青から白っぽい青)",
+      "branch": "wk/t88",
+      "tests": {
+        "tests/unit/plan/v0.5-06-sky-gradient.test.ts": "cdbe3f9d8ee747b7fe705e66e4089679e16c1aab960be605fff661f927a63145"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "空のグラデーション",
+          "run": "npx vitest run tests/unit/plan/v0.5-06-sky-gradient.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        87
+      ],
+      "plan": "2026-12-01"
+    },
+    "89": {
+      "issue": 89,
+      "title": "星を金色に光らせ、自分の星を白く灯し、一言のある星に少し離れた細い輪",
+      "branch": "wk/t89",
+      "tests": {
+        "tests/unit/plan/v0.5-07-star-glow.test.tsx": "de3e491f8fcf024cc9ae423f0795b1db12a362cca13a1f548ab7195ea78f0d6d"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "光る星",
+          "run": "npx vitest run tests/unit/plan/v0.5-07-star-glow.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        87
+      ],
+      "plan": "2026-12-01"
+    },
     "9": {
       "issue": 9,
       "title": "空を読む API (GET /api/sky)",
@@ -1982,6 +2344,309 @@
         8
       ],
       "plan": "2026-11-28"
+    },
+    "90": {
+      "issue": 90,
+      "title": "人数を見本のとおり大きな数字に、右に日時「11月27日 2:14」",
+      "branch": "wk/t90",
+      "tests": {
+        "tests/unit/plan/v0.5-08-count-clock.test.tsx": "5ae13abafaef4206475cf13ea3b1ee5a88e50e289657b601d823d9b1e405388a"
+      },
+      "paths": [
+        "src/SkyScreen.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/sky-screen.test.tsx",
+        "tests/unit/plan/v0.1-12-sky-screen.test.tsx",
+        "tests/unit/plan/v0.1-18-heartbeat.test.tsx",
+        "tests/unit/plan/v0.4-02-own-star-sky-fails.test.tsx",
+        "tests/unit/plan/v0.4-05-hello-retry.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "人数と日時",
+          "run": "npx vitest run tests/unit/plan/v0.5-08-count-clock.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        87
+      ],
+      "plan": "2026-12-01"
+    },
+    "91": {
+      "issue": 91,
+      "title": "見出しを画面の幅いっぱいに (数は左、日時は右、⚙ は右上)",
+      "branch": "wk/t91",
+      "tests": {
+        "tests/e2e/v0.5-09-header-wide.spec.ts": "535c2259fb08989102002a63e37fbe232c2ab030cf49aa5097dc7a195043879e"
+      },
+      "paths": [
+        "src/style.css",
+        "src/SkyScreen.tsx",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "見出しが全幅",
+          "run": "npx playwright test v0.5-09"
+        },
+        {
+          "name": "360px で重ならない (前の受け入れテスト)",
+          "run": "npx playwright test v0.4-narrow"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        90
+      ],
+      "plan": "2026-12-01"
+    },
+    "92": {
+      "issue": 92,
+      "title": "一言の欄を見本のとおりに (金色の丸い ↑・placeholder「ひとこと」・字数は打つときだけ)",
+      "branch": "wk/t92",
+      "tests": {
+        "tests/unit/plan/v0.5-10-say-form.test.tsx": "a2c31993a9994500d739238a99979f20c7a9df56942cc70b42fb42b82d2c05b2"
+      },
+      "paths": [
+        "src/WordForm.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/word-form.test.tsx",
+        "tests/unit/plan/v0.1-17-word-ui.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "見本の一言の欄",
+          "run": "npx vitest run tests/unit/plan/v0.5-10-say-form.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "読める色 (前の受け入れテスト)",
+          "run": "npx vitest run tests/unit/plan/v0.4-10-word-form-colors.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        87
+      ],
+      "plan": "2026-12-01"
+    },
+    "93": {
+      "issue": 93,
+      "title": "一言を置いたあとも欄が崩れない (「ひとことを消す」は上の行の右に小さく)",
+      "branch": "wk/t93",
+      "tests": {
+        "tests/e2e/v0.5-11-word-clear.spec.ts": "eacd94b057fbe4ab358941d18ad439906980ac4e10e5142b9564b21f57650bcf"
+      },
+      "paths": [
+        "src/WordForm.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/word-form.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "一言を置いたあとの欄",
+          "run": "npx playwright test v0.5-11"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        92
+      ],
+      "plan": "2026-12-01"
+    },
+    "94": {
+      "issue": 94,
+      "title": "◎ を一言の欄の上の右端に浮かべ、見本のガラスの丸にする",
+      "branch": "wk/t94",
+      "tests": {
+        "tests/e2e/v0.5-12-home.spec.ts": "db0e7fe195143444f170042ecaa3d18aade6cf87eec820bb44ab2a9b4116323e",
+        "tests/unit/plan/v0.5-12-home-style.test.ts": "0a37306046e09e8009f5148533d5c22c8be615215cbf26be81fdb360f15d75bd"
+      },
+      "paths": [
+        "src/SkyScreen.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "◎ は欄の上の右端",
+          "run": "npx playwright test v0.5-12"
+        },
+        {
+          "name": "◎ のガラス",
+          "run": "npx vitest run tests/unit/plan/v0.5-12-home-style.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "360px で重ならない (前の受け入れテスト)",
+          "run": "npx playwright test v0.4-narrow"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        92,
+        93
+      ],
+      "plan": "2026-12-01"
+    },
+    "95": {
+      "issue": 95,
+      "title": "吹き出しを見本の半透明のガラスと細い枠に",
+      "branch": "wk/t95",
+      "tests": {
+        "tests/unit/plan/v0.5-13-bubble-glass.test.ts": "04d7b4aec420e01592d0b62c64b08b52ee9210b9b16cec03902ab349aba6ab0f"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ガラスの吹き出し",
+          "run": "npx vitest run tests/unit/plan/v0.5-13-bubble-glass.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        87
+      ],
+      "plan": "2026-12-01"
+    },
+    "96": {
+      "issue": 96,
+      "title": "⋯ のメニューを吹き出しの下の外に出し、一言にかぶせない",
+      "branch": "wk/t96",
+      "tests": {
+        "tests/unit/plan/v0.5-14-menu.test.ts": "bf0998b4e52db007721fe2db227bf9f4cd3a492284a2676c7d15bb7c778b18ce"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "メニューが一言にかぶらない",
+          "run": "npx vitest run tests/unit/plan/v0.5-14-menu.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        95
+      ],
+      "plan": "2026-12-01"
+    },
+    "97": {
+      "issue": 97,
+      "title": "「非表示にしました・元に戻す」の知らせを見本の丸いガラスの帯に",
+      "branch": "wk/t97",
+      "tests": {
+        "tests/unit/plan/v0.5-15-toast.test.ts": "7ab0f137afaa3fbb7a9d50e1a8143d5f664794b27b98c7339e291163e9b1455c"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "知らせの帯",
+          "run": "npx vitest run tests/unit/plan/v0.5-15-toast.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        87
+      ],
+      "plan": "2026-12-01"
+    },
+    "98": {
+      "issue": 98,
+      "title": "ボタンの 2 段 (.btn-primary・.btn-quiet) を決め、設定のシートを夜の板に",
+      "branch": "wk/t98",
+      "tests": {
+        "tests/unit/plan/v0.5-16-sheet.test.tsx": "4fca32d0b1ad9f1b397b770bd146538263f43927a50ed778bc961de1545fec79"
+      },
+      "paths": [
+        "src/style.css",
+        "src/Settings.tsx",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ボタンの 2 段と夜のシート",
+          "run": "npx vitest run tests/unit/plan/v0.5-16-sheet.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        87
+      ],
+      "plan": "2026-12-01"
+    },
+    "99": {
+      "issue": 99,
+      "title": "地方の選択を丸いチップに (選んだものは金色。ラジオは見えなくしてもキーボードで使える)",
+      "branch": "wk/t99",
+      "tests": {
+        "tests/unit/plan/v0.5-17-region-chips.test.tsx": "b0a27bcabb4056121593b35269413e2b7257817ac2acd052d76a01578d862a7a"
+      },
+      "paths": [
+        "src/RegionPicker.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "地方のチップ",
+          "run": "npx vitest run tests/unit/plan/v0.5-17-region-chips.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        98
+      ],
+      "plan": "2026-12-01"
     }
   }
 }
