@@ -1096,6 +1096,67 @@
       ],
       "plan": "2026-11-29"
     },
+    "48": {
+      "issue": 48,
+      "title": "見本 (案 C) の色・角・影・字を :root の CSS 変数にする",
+      "branch": "wk/t48",
+      "tests": {
+        "tests/unit/plan/v0.4-00-tokens.test.ts": "f749c14c9d43d46d0c7c5b5ddcd337ccc71673c9d594fa49ae5c5b9d2f1cfd10",
+        "tests/unit/plan/v0.4-css.ts": "15e1bf5e72c82bb7a75e1c19e071746ecd968620585fd6a0dcf7996a1942d9ea"
+      },
+      "paths": [
+        "src/style.css",
+        "index.html",
+        "public/manifest.webmanifest",
+        "docs/design-system.md",
+        "tests/unit/plan/v0.1-13-mypage.test.tsx",
+        "tests/unit/plan/v0.1-19-home-screen.test.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "見本の変数",
+          "run": "npx vitest run tests/unit/plan/v0.4-00-tokens.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "from": [
+        "Rin0107/ippyou-kudasai#47"
+      ],
+      "plan": "2026-11-30"
+    },
+    "49": {
+      "issue": 49,
+      "title": "docs/design-system.md に見本 (案 C) の部品と状態と文言を写す (雛形の \u003c!-- を残さない)",
+      "branch": "wk/t49",
+      "tests": {
+        "tests/unit/plan/v0.4-01-design-doc.test.ts": "04ce4da9641c0dd7350b6f9d511336d4a877e9c1b7cf575a6925c9e316f567f9"
+      },
+      "paths": [
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "デザインシステムの文書",
+          "run": "npx vitest run tests/unit/plan/v0.4-01-design-doc.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        48
+      ],
+      "from": [
+        "Rin0107/ippyou-kudasai#47"
+      ],
+      "plan": "2026-11-30"
+    },
     "5": {
       "issue": 5,
       "title": "二択と票の表 (migrations/0002_questions.sql) とプロフィールの Store 関数",
@@ -1121,6 +1182,332 @@
         }
       ],
       "plan": "2026-11-28"
+    },
+    "50": {
+      "issue": 50,
+      "title": "見本の部品の class を作る: .go・.ghost・.link・.field・.chips・.rows・.notice",
+      "branch": "wk/t50",
+      "tests": {
+        "tests/unit/plan/v0.4-02-parts.test.ts": "e140a69c954d8ad8e434e585fa9f100f4234b21a8273bb299cfd2fc571384fbe",
+        "tests/unit/plan/v0.4-css.ts": "15e1bf5e72c82bb7a75e1c19e071746ecd968620585fd6a0dcf7996a1942d9ea"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "部品の class",
+          "run": "npx vitest run tests/unit/plan/v0.4-02-parts.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        48
+      ],
+      "from": [
+        "Rin0107/ippyou-kudasai#47"
+      ],
+      "plan": "2026-11-30"
+    },
+    "51": {
+      "issue": 51,
+      "title": "はじめの画面を見本の部品で: はじめる は .go、見本のカードを 1 枚",
+      "branch": "wk/t51",
+      "tests": {
+        "tests/unit/plan/v0.4-03-welcome-look.test.tsx": "8aafb62c0a4ad3803bd94d455475b40817c0792a9f0ff8d44f97dbb8486cd163",
+        "tests/unit/plan/v0.4-css.ts": "15e1bf5e72c82bb7a75e1c19e071746ecd968620585fd6a0dcf7996a1942d9ea"
+      },
+      "paths": [
+        "src/App.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/main.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "はじめの画面",
+          "run": "npx vitest run tests/unit/plan/v0.4-03-welcome-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        50
+      ],
+      "from": [
+        "Rin0107/ippyou-kudasai#47"
+      ],
+      "plan": "2026-11-30"
+    },
+    "52": {
+      "issue": 52,
+      "title": "同意の画面を見本の部品で: 規約は .rows、チェックは .check、同意してはじめる は .go",
+      "branch": "wk/t52",
+      "tests": {
+        "tests/unit/plan/v0.4-04-agree-look.test.tsx": "e83aa683f6568e67261b1535df7ea73d263090b8ff77ecceb25b71e407c844b1",
+        "tests/unit/plan/v0.4-css.ts": "15e1bf5e72c82bb7a75e1c19e071746ecd968620585fd6a0dcf7996a1942d9ea"
+      },
+      "paths": [
+        "src/Agree.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "同意の画面",
+          "run": "npx vitest run tests/unit/plan/v0.4-04-agree-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        50
+      ],
+      "from": [
+        "Rin0107/ippyou-kudasai#47"
+      ],
+      "plan": "2026-11-30"
+    },
+    "53": {
+      "issue": 53,
+      "title": "規約・ポリシー・お問い合わせのダイアログ: 見本の色で、閉じる は上に置いてタブに隠れない",
+      "branch": "wk/t53",
+      "tests": {
+        "tests/unit/plan/v0.4-05-dialog-look.test.tsx": "811ffa1ea1229c7d1d5941e3ff900a09bef19572853db3a8a77476af96d92d18",
+        "tests/unit/plan/v0.4-css.ts": "15e1bf5e72c82bb7a75e1c19e071746ecd968620585fd6a0dcf7996a1942d9ea"
+      },
+      "paths": [
+        "src/Legal.tsx",
+        "src/MyPage.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ダイアログ",
+          "run": "npx vitest run tests/unit/plan/v0.4-05-dialog-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        50
+      ],
+      "from": [
+        "Rin0107/ippyou-kudasai#47"
+      ],
+      "plan": "2026-11-30"
+    },
+    "54": {
+      "issue": 54,
+      "title": "下のタブを見本の形に (印と言葉、今の画面は墨)。上の見出しは小さく",
+      "branch": "wk/t54",
+      "tests": {
+        "tests/unit/plan/v0.4-06-tabs-look.test.tsx": "f7fb6015301fec84718bb066eeee8cd5da9b5194de01ad822cbc5edf025fecfc",
+        "tests/unit/plan/v0.4-css.ts": "15e1bf5e72c82bb7a75e1c19e071746ecd968620585fd6a0dcf7996a1942d9ea"
+      },
+      "paths": [
+        "src/Home.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/home.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "下のタブ",
+          "run": "npx vitest run tests/unit/plan/v0.4-06-tabs-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        48
+      ],
+      "from": [
+        "Rin0107/ippyou-kudasai#47"
+      ],
+      "plan": "2026-11-30"
+    },
+    "55": {
+      "issue": 55,
+      "title": "答えるのカードを案 C の見た目に: 黒枠・角丸・影、押すと A は朱・B は青緑が割合まで満ちる",
+      "branch": "wk/t55",
+      "tests": {
+        "tests/unit/plan/v0.4-07-card-look.test.tsx": "075c404224d774a1abc7188338b53c8e30d7178e43fde2d32779b6fe9795cdda",
+        "tests/unit/plan/v0.4-css.ts": "15e1bf5e72c82bb7a75e1c19e071746ecd968620585fd6a0dcf7996a1942d9ea"
+      },
+      "paths": [
+        "src/Deck.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/deck.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "カードの見た目",
+          "run": "npx vitest run tests/unit/plan/v0.4-07-card-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        48
+      ],
+      "from": [
+        "Rin0107/ippyou-kudasai#47"
+      ],
+      "plan": "2026-11-30"
+    },
+    "56": {
+      "issue": 56,
+      "title": "カードの中身を見本の配置に: 経過時間は問いの直下、割合はボタンの右端、⋯ は控えめに",
+      "branch": "wk/t56",
+      "tests": {
+        "tests/unit/plan/v0.4-08-card-detail.test.tsx": "6833e4ef870cbafeb01c3b8511119a8092913a06295fd23c3a0ac475d5e25816",
+        "tests/unit/plan/v0.4-css.ts": "15e1bf5e72c82bb7a75e1c19e071746ecd968620585fd6a0dcf7996a1942d9ea"
+      },
+      "paths": [
+        "src/Deck.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/deck.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "カードの中身",
+          "run": "npx vitest run tests/unit/plan/v0.4-08-card-detail.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        50,
+        55
+      ],
+      "from": [
+        "Rin0107/ippyou-kudasai#47"
+      ],
+      "plan": "2026-11-30"
+    },
+    "57": {
+      "issue": 57,
+      "title": "答えるの右端に、今のカードの位置の点 (.dots)",
+      "branch": "wk/t57",
+      "tests": {
+        "tests/unit/plan/v0.4-09-dots.test.tsx": "07d69f5613dd7731e6dafbb328470ec720e041c565f4f6bdd68a495651ff9cd5",
+        "tests/unit/plan/v0.4-css.ts": "15e1bf5e72c82bb7a75e1c19e071746ecd968620585fd6a0dcf7996a1942d9ea"
+      },
+      "paths": [
+        "src/Deck.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/deck.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "位置の点",
+          "run": "npx vitest run tests/unit/plan/v0.4-09-dots.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        55
+      ],
+      "from": [
+        "Rin0107/ippyou-kudasai#47"
+      ],
+      "plan": "2026-11-30"
+    },
+    "58": {
+      "issue": 58,
+      "title": "聞くの画面を見本の形に: A か B の横並び・色の枠・時間のチップ・聞く は .go",
+      "branch": "wk/t58",
+      "tests": {
+        "tests/unit/plan/v0.4-10-ask-look.test.tsx": "e1f36ddf9ba9995146878b68d5c220e57a61ed7ca0ccd88a43d607ed29d5c3c0",
+        "tests/unit/plan/v0.4-css.ts": "15e1bf5e72c82bb7a75e1c19e071746ecd968620585fd6a0dcf7996a1942d9ea"
+      },
+      "paths": [
+        "src/AskForm.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/ask-form.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "聞くの画面",
+          "run": "npx vitest run tests/unit/plan/v0.4-10-ask-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        50
+      ],
+      "from": [
+        "Rin0107/ippyou-kudasai#47"
+      ],
+      "plan": "2026-11-30"
+    },
+    "59": {
+      "issue": 59,
+      "title": "聞いた直後のマイページに「票を返すと、あなたの二択が先に回ります」と「答えにいく」",
+      "branch": "wk/t59",
+      "tests": {
+        "tests/unit/plan/v0.4-11-asked-notice.test.tsx": "097a3530b83fe8d604fa31912aa2e83d029c72c88939704ce9e69413526af0e1"
+      },
+      "paths": [
+        "src/Home.tsx",
+        "src/MyPage.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/mypage.test.tsx",
+        "tests/unit/home.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "聞いた直後の知らせ",
+          "run": "npx vitest run tests/unit/plan/v0.4-11-asked-notice.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        50
+      ],
+      "plan": "2026-11-30"
     },
     "6": {
       "issue": 6,
@@ -1148,6 +1535,309 @@
         5
       ],
       "plan": "2026-11-28"
+    },
+    "60": {
+      "issue": 60,
+      "title": "マイページの一覧を見本の小さな白いカード (.mini) に",
+      "branch": "wk/t60",
+      "tests": {
+        "tests/unit/plan/v0.4-12-mypage-look.test.tsx": "b56efb8e409a9445a196e7fd2bf451725dd9799bb4464a8bdd1f526d67c59994",
+        "tests/unit/plan/v0.4-css.ts": "15e1bf5e72c82bb7a75e1c19e071746ecd968620585fd6a0dcf7996a1942d9ea"
+      },
+      "paths": [
+        "src/MyPage.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/mypage.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "マイページの一覧",
+          "run": "npx vitest run tests/unit/plan/v0.4-12-mypage-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        48
+      ],
+      "from": [
+        "Rin0107/ippyou-kudasai#47"
+      ],
+      "plan": "2026-11-30"
+    },
+    "61": {
+      "issue": 61,
+      "title": "設定を見本の行の一覧 (.rows) に: 1 つの枠に 1 行ずつ、右に ›",
+      "branch": "wk/t61",
+      "tests": {
+        "tests/unit/plan/v0.4-13-settings-look.test.tsx": "ca595e0dc354c628a04b5b7d62bcfac5bd0ce002995d2167d5c13c0d1f933eb8",
+        "tests/unit/plan/v0.4-css.ts": "15e1bf5e72c82bb7a75e1c19e071746ecd968620585fd6a0dcf7996a1942d9ea"
+      },
+      "paths": [
+        "src/MyPage.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/mypage.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "設定の行",
+          "run": "npx vitest run tests/unit/plan/v0.4-13-settings-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        50
+      ],
+      "from": [
+        "Rin0107/ippyou-kudasai#47"
+      ],
+      "plan": "2026-11-30"
+    },
+    "62": {
+      "issue": 62,
+      "title": "結果のシートを見本の形に: 暗い幕・つまみ・割合まで満ちる A と B の行",
+      "branch": "wk/t62",
+      "tests": {
+        "tests/unit/plan/v0.4-14-sheet-look.test.tsx": "837734825c46d2d8bb9be3770483236c346ad1e50610381a24e8ed5f45415670",
+        "tests/unit/plan/v0.4-css.ts": "15e1bf5e72c82bb7a75e1c19e071746ecd968620585fd6a0dcf7996a1942d9ea"
+      },
+      "paths": [
+        "src/ResultSheet.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/result-sheet.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "結果のシート",
+          "run": "npx vitest run tests/unit/plan/v0.4-14-sheet-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        50
+      ],
+      "from": [
+        "Rin0107/ippyou-kudasai#47"
+      ],
+      "plan": "2026-11-30"
+    },
+    "63": {
+      "issue": 63,
+      "title": "失敗の表示: 404・5xx は「読み込めませんでした」ともう一度読むボタン。理由のある失敗はサーバーの文",
+      "branch": "wk/t63",
+      "tests": {
+        "tests/unit/plan/v0.4-15-errors.test.tsx": "5bca2371756ab8fadfc5f140bfd7876e8812e06a0621b0a51608784f080c2a18"
+      },
+      "paths": [
+        "src/client.ts",
+        "src/Deck.tsx",
+        "src/MyPage.tsx",
+        "src/AskForm.tsx",
+        "src/ResultSheet.tsx",
+        "tests/unit/client.test.ts",
+        "tests/unit/deck.test.tsx",
+        "tests/unit/mypage.test.tsx",
+        "tests/unit/result-sheet.test.tsx",
+        "tests/unit/ask-form.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "失敗の表示",
+          "run": "npx vitest run tests/unit/plan/v0.4-15-errors.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-11-30"
+    },
+    "64": {
+      "issue": 64,
+      "title": "空のときに行き止まりにしない: 答えるに二択がなければ「聞いてみる」、マイページが空なら「まだ聞いていません」",
+      "branch": "wk/t64",
+      "tests": {
+        "tests/unit/plan/v0.4-16-empty-next.test.tsx": "2e39e04b82ef49761527d6a39efed3579eb71a70da79bdb18a420c2a028fbc3a"
+      },
+      "paths": [
+        "src/Home.tsx",
+        "src/Deck.tsx",
+        "src/MyPage.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/deck.test.tsx",
+        "tests/unit/mypage.test.tsx",
+        "tests/unit/home.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "空のとき",
+          "run": "npx vitest run tests/unit/plan/v0.4-16-empty-next.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        50
+      ],
+      "plan": "2026-11-30"
+    },
+    "65": {
+      "issue": 65,
+      "title": "マイページを開いているあいだ 30 秒ごとに読み直し、票が増えるのが見える",
+      "branch": "wk/t65",
+      "tests": {
+        "tests/unit/plan/v0.4-17-mypage-live.test.tsx": "584fb4f8f1628b12b9fb01f30e659cf3d716c831269365839edff3952386c70a"
+      },
+      "paths": [
+        "src/MyPage.tsx",
+        "docs/runbook.md",
+        "tests/unit/mypage.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "マイページの読み直し",
+          "run": "npx vitest run tests/unit/plan/v0.4-17-mypage-live.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-11-30"
+    },
+    "66": {
+      "issue": 66,
+      "title": "読み上げでも結果が伝わる: カードの aria-live と選択肢の読み上げ名",
+      "branch": "wk/t66",
+      "tests": {
+        "tests/unit/plan/v0.4-18-live-result.test.tsx": "fc6743c802f21b8ec94cb3455a7cf97c791fa23ca441358d1a3063524ffcd7f3"
+      },
+      "paths": [
+        "src/Deck.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/deck.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "読み上げ",
+          "run": "npx vitest run tests/unit/plan/v0.4-18-live-result.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        55
+      ],
+      "plan": "2026-11-30"
+    },
+    "67": {
+      "issue": 67,
+      "title": "票を入れたカードに「次へ」。押すと次のカードへ滑らかに動く",
+      "branch": "wk/t67",
+      "tests": {
+        "tests/unit/plan/v0.4-19-next-card.test.tsx": "9b88f28b4c590ae47538ad12dff9b458e13323088242323ee3fcff1c491da5b2"
+      },
+      "paths": [
+        "src/Deck.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/deck.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "次へ",
+          "run": "npx vitest run tests/unit/plan/v0.4-19-next-card.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        55
+      ],
+      "plan": "2026-11-30"
+    },
+    "68": {
+      "issue": 68,
+      "title": "答えるの上に「N 票返しました。あなたの二択が先に回ります」",
+      "branch": "wk/t68",
+      "tests": {
+        "tests/unit/plan/v0.4-20-gave-count.test.tsx": "6dcf96df08b61a0059abd9d3e0d01cb65dbdaccf53e9fcbb45ab689b448279cc"
+      },
+      "paths": [
+        "src/Deck.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/deck.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "返した票の数",
+          "run": "npx vitest run tests/unit/plan/v0.4-20-gave-count.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        57
+      ],
+      "plan": "2026-11-30"
+    },
+    "69": {
+      "issue": 69,
+      "title": "最後のカードに票を入れたら deck を読み直し、新しい二択を後ろに足す",
+      "branch": "wk/t69",
+      "tests": {
+        "tests/unit/plan/v0.4-21-deck-more.test.tsx": "f6f0d5e8183dcc358b8d48abe0e22681bdc668fab1d6df91a109f411dcd9a31c"
+      },
+      "paths": [
+        "src/Deck.tsx",
+        "tests/unit/deck.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "deck を足す",
+          "run": "npx vitest run tests/unit/plan/v0.4-21-deck-more.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        68
+      ],
+      "plan": "2026-11-30"
     },
     "7": {
       "issue": 7,
@@ -1178,6 +1868,214 @@
         5
       ],
       "plan": "2026-11-28"
+    },
+    "70": {
+      "issue": 70,
+      "title": "通報したら「通報しました。この二択はもう出ません」と伝える",
+      "branch": "wk/t70",
+      "tests": {
+        "tests/unit/plan/v0.4-22-reported.test.tsx": "d979353c15f99acae30655278742e1b92f735d0b6b46793909690d03363a73b8"
+      },
+      "paths": [
+        "src/Deck.tsx",
+        "src/style.css",
+        "tests/unit/deck.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "通報の知らせ",
+          "run": "npx vitest run tests/unit/plan/v0.4-22-reported.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        68
+      ],
+      "plan": "2026-11-30"
+    },
+    "71": {
+      "issue": 71,
+      "title": "聞いている二択が 5 つで止まったら「マイページで締めるか消すと、また聞けます」と「マイページへ」",
+      "branch": "wk/t71",
+      "tests": {
+        "tests/unit/plan/v0.4-23-ask-limit.test.tsx": "213383382e1dd6295acc56d81881af6c647109ccb042d9e10bac2ab8615d53e6"
+      },
+      "paths": [
+        "src/Home.tsx",
+        "src/AskForm.tsx",
+        "tests/unit/ask-form.test.tsx",
+        "tests/unit/home.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "5 つまでの知らせ",
+          "run": "npx vitest run tests/unit/plan/v0.4-23-ask-limit.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        58
+      ],
+      "plan": "2026-11-30"
+    },
+    "72": {
+      "issue": 72,
+      "title": "聞くを開いたらすぐ打てる (focus)・Enter で次の欄へ",
+      "branch": "wk/t72",
+      "tests": {
+        "tests/unit/plan/v0.4-24-ask-focus.test.tsx": "9fbb185553cc1f1a258d66cf9721967543151144c558a788748dd3592cb9c434"
+      },
+      "paths": [
+        "src/AskForm.tsx",
+        "tests/unit/ask-form.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "focus と Enter",
+          "run": "npx vitest run tests/unit/plan/v0.4-24-ask-focus.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        58
+      ],
+      "plan": "2026-11-30"
+    },
+    "73": {
+      "issue": 73,
+      "title": "仕上げ: style.css の :root の外に生の色・システムの色を残さない",
+      "branch": "wk/t73",
+      "tests": {
+        "tests/unit/plan/v0.4-25-tokens-only.test.ts": "09cd83882e92fc2ba2e6764c945b7dcf121b255dc30e97da7f39e37e86adbc0b",
+        "tests/unit/plan/v0.4-css.ts": "15e1bf5e72c82bb7a75e1c19e071746ecd968620585fd6a0dcf7996a1942d9ea"
+      },
+      "paths": [
+        "src/style.css",
+        "src/*.tsx",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "変数だけ",
+          "run": "npx vitest run tests/unit/plan/v0.4-25-tokens-only.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        51,
+        52,
+        53,
+        54,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        64,
+        68,
+        70
+      ],
+      "from": [
+        "Rin0107/ippyou-kudasai#47"
+      ],
+      "plan": "2026-11-30"
+    },
+    "74": {
+      "issue": 74,
+      "title": "着せ替えの名残を片付ける: photo.ts を消し、送れる大きさを 16KB に、README のデータの説明を二択に",
+      "branch": "wk/t74",
+      "tests": {
+        "tests/unit/plan/v0.4-26-leftovers.test.ts": "5b77a14364a624fab0d5d7ac6fa1ad0277297378db57c941f01c657159e38218"
+      },
+      "paths": [
+        "src/worker/photo.ts",
+        "src/worker/api.ts",
+        "tests/unit/photo.test.ts",
+        "tests/unit/worker.test.ts",
+        "README.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "名残の片付け",
+          "run": "npx vitest run tests/unit/plan/v0.4-26-leftovers.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-11-30"
+    },
+    "75": {
+      "issue": 75,
+      "title": "入力しているあいだに個人が分かる文を見つけたら、すぐ知らせて「聞く」を押せなくする",
+      "branch": "wk/t75",
+      "tests": {
+        "tests/unit/plan/v0.4-27-pii-live.test.tsx": "c3e70c7eb187231a02d3487420c6c0ebc35594be373fe73341a9a69440a44d44"
+      },
+      "paths": [
+        "src/AskForm.tsx",
+        "tests/unit/ask-form.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "入力中の個人情報の知らせ",
+          "run": "npx vitest run tests/unit/plan/v0.4-27-pii-live.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-11-30"
+    },
+    "76": {
+      "issue": 76,
+      "title": "マイページの聞いたことに「〜にした」、票を入れた二択が空なら「まだ票を入れていません」",
+      "branch": "wk/t76",
+      "tests": {
+        "tests/unit/plan/v0.4-28-mypage-decided.test.tsx": "082cc34d13cf681d5e65bb0a81719346dee9a41488c56e4ee7fd4df9a315461b"
+      },
+      "paths": [
+        "src/MyPage.tsx",
+        "src/style.css",
+        "tests/unit/mypage.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "決めた結果と空の文",
+          "run": "npx vitest run tests/unit/plan/v0.4-28-mypage-decided.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        60
+      ],
+      "plan": "2026-11-30"
     },
     "8": {
       "issue": 8,
