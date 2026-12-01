@@ -17,13 +17,19 @@ const DENY = new Set(["562d3f70a6733b1a", "6b2c0cdb26cb0323", "17cf6b5627e9ea1f"
 
 // 公開してよいメールアドレス (完全一致) とドメイン (末尾一致)。noreply@github.com は GitHub が squash merge したコミットのコミッター
 // someone@gmail.com は工場のテストの例 (履歴に残っている)
-const MAIL_OK = new Set(["noreply@anthropic.com", "git@github.com", "noreply@github.com", "someone@gmail.com"]);
+const MAIL_OK = new Set([
+  "noreply@anthropic.com",
+  "git@github.com",
+  "noreply@github.com",
+  "someone@gmail.com",
+]);
 const MAIL_OK_DOMAIN =
   /(^|\.)(users\.noreply\.github\.com|example\.(com|org|net)|example|test|invalid|localhost)$/i;
 const MAIL = /[A-Za-z0-9._%+-]+@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})/g;
 // 家のパス。例に使う名前 (runner・user など) はよい
 // u・alice・someone・hanako・taro は工場のテストの例。[ で始まるのは正規表現の中
-const HOME_OK = /^(runner|user|username|you|me|node|ubuntu|vscode|name|USER|<[^>]*>|u|alice|someone|hanako|taro|\[.*)$/;
+const HOME_OK =
+  /^(runner|user|username|you|me|node|ubuntu|vscode|name|USER|<[^>]*>|u|alice|someone|hanako|taro|\[.*)$/;
 const HOME = [
   /\/home\/([^/\s"'`:)]+)/g,
   /\/Users\/([^/\s"'`:)]+)/g,
@@ -141,7 +147,8 @@ export function main(argv) {
     scanCommits(revs, out);
     scanPatches(revs, out);
   } else if (mode === "all") all(out);
-  else if (mode === "text" && rest.length === 1) scanText("issue・PR の文", readFileSync(rest[0], "utf8"), out);
+  else if (mode === "text" && rest.length === 1)
+    scanText("issue・PR の文", readFileSync(rest[0], "utf8"), out);
   else {
     console.error("使い方: privacy-scan.mjs tree | range <rev>... | all | text <file>");
     return 2;
