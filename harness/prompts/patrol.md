@@ -10,9 +10,11 @@
   - CI の履歴 (`gh run list --repo <repo> --limit 20`)。同じテストがときどき落ちる (不安定) か
   - 依存の注意 (`npm audit --omit=dev` / `govulncheck ./...`。雛形の `npm run` / `make` から動かす)
   - セキュリティの門 (CSP・守りのヘッダー・gitleaks・外部への通信) が効いているか。DATA.md と実際が合っているか
-  - プレビュー (`wk status` の URL) と本番の確かめ。runbook に書かれていない失敗の種類
+  - プレビュー (`wk status` の URL) と本番の確かめ。runbook に書かれていない失敗の種類。
+    web-db の本番は守りのヘッダーと最初の画面を GET で見るだけ (触らない・API を呼ばない。利用者として数えられる)
 - **designer** (`docs/design-system.md`):
-  - プレビューを Playwright で触る (スマホ幅 360px も)。CLI は最新のリリースを動かす
+  - プレビューを Playwright で触る (スマホ幅 360px も)。CLI は最新のリリースを動かす。
+    web-db は手元のプレビュー (`http://localhost:8787/`、手順は evaluate.md)。本番では触らない
   - デザインシステムと合っているか (トークン・部品・文言の調子)。粗い状態 (空・読み込み中・失敗) がないか。文言
 - **engineer** (`docs/architecture.md`):
   - 設計のずれ (ドメインと I/O・UI が混ざっている・依存の向き)。同じことの重複

@@ -14,12 +14,23 @@ wk status                         # プレビューの URL (CLI はリリース�
   (`gh release view --repo <repo> --json tagName` と `git -C ~/src/wakuwaku/<名前> rev-parse <タグ>^{commit} origin/main`)。
   食い違えば、`cd ~/src/wakuwaku/<名前> && git pull --ff-only origin main && wk deploy` で作り直してから採点を頼む。
   web もプレビューが main より前なら同じく `wk deploy` (2026-11-14、main より古い v0.1.0 を採点して誤って drop した)
+- **web-db (D1 を使うアプリ) は本番で採点しない。手元のプレビューで採点する** (持ち主の指定 2026-12-01)。
+  本番の URL で触ると、採点のブラウザが本物の利用者として数えられ、偽の星や投稿が人に見える (夜ふかし星座で「14 人が起きています」と出た)。
+  手元のプレビュー = main の最新を、この PC で毎回まっさらな D1 で動かしたもの:
+  ```bash
+  cd ~/src/wakuwaku/<名前> && git pull --ff-only origin main && npm ci
+  rm -rf .wrangler/state && npm run build && npx wrangler d1 migrations apply DB --local
+  sh scripts/limit.sh 2G 2 npx wrangler dev --port 8787 --ip 127.0.0.1 &   # 終わったら必ず止める
+  ```
+  プレビューの URL は `http://localhost:8787/` (パスキーは IP では使えないので localhost)。採点が終わったら wrangler dev を止める
 
 ## 2. 採点を頼む (別の目)
 **Agent ツールで general-purpose のサブエージェントを 1 つ** 起動し、次を渡す。あなたが採点しない。
 - idea.md の全文 (特に「体験の核」「わくわくポイント」)、今のマイルストーンの goal、プレビューの URL (CLI はリリースの URL)
 - `harness/rubric.md` の evaluate の基準
 - 「web: プレビューを Playwright で実際に触る (スマホ幅 360px も)。`cd ~/src/wakuwaku/<名前> && BASE_URL=<プレビューの URL> npx playwright test` で e2e も流す (URL は `https://…/<名前>/` の形)。
+  web-db: プレビューは `http://localhost:8787/` (手元)。e2e は `cd ~/src/wakuwaku/<名前> && npm run e2e` (BASE_URL を付けない。手元の D1 で動く)。
+  **本番の URL (`https://<名前>.….workers.dev/`) は開かない・API も呼ばない** (採点のブラウザが利用者として数えられ、偽の投稿が人に見える)。
   go-cli: 最新の release を落として README の使い方どおりに動かす」
 - web で `ideas_wakuwaku/<ID>/ui-mock.html` があれば: 「idea.md の `## デザイン` で選ばれた案 (見本) と、プレビューの同じ画面を、スマホ幅でスクリーンショットして並べて比べる。見本と違うところ (色・字・余白・部品・配置・文言・ブラウザの既定のままの部品・repo 名や仕様の文が出ている) を `[design]` として bugs に全部書く。見本から大きく外れていれば quality は 2 以下。見本にない画面 (最初のログイン・同意・規約・設定・失敗・空) も、見本と同じ色・字・部品で一貫しているかを見る。浮いている画面も `[design]` に書く。デザイナーとして人に見せられるかで付ける」(2026-11-29: 見本を選んでいたのに既定の見た目のまま出ていて、評価が見落とした)
 - 「外部への通信と保存されるもの (localStorage・Cookie・リクエスト) を調べる。`[security]` の問題があれば core_works は false」
