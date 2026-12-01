@@ -418,18 +418,17 @@
     {
       "idea": "00504-yofukashi-seiza",
       "repo": "Rin0107/yofukashi-seiza",
-      "status": "evaluating",
+      "status": "iterating",
       "stack": "web-db",
       "started": "2026-11-27",
-      "milestone": "v0.5",
-      "iteration": 4,
+      "milestone": "v0.6",
+      "iteration": 5,
       "ticks": {
         "total": 83,
         "phase": 0
       },
       "url": "https://yofukashi-seiza.wakuwaku-factory.workers.dev/",
       "preview": "https://yofukashi-seiza.wakuwaku-factory.workers.dev/",
-      "verdict": "iterate",
       "planned": "2026-11-30",
       "history": [
         {
@@ -486,6 +485,11 @@
           "date": "2026-12-01",
           "event": "evaluated",
           "note": "iterate: 主力のアプリなので drop にせず磨き続ける (ブラッシュアップ 4 回でも基準に届かない (わくわく 3・品質 3))"
+        },
+        {
+          "date": "2026-12-01",
+          "event": "planned",
+          "note": "v0.6: 開くと自分の星のまわりに今起きている人の星が少しずつ灯り、見本 (案 D) の金色の光でそれぞれの間合いで瞬く。人が少ない夜でも 1 画面に星が散って見え、小さな星も指で押しやすい。DATA.md と docs をログインなしの事実に合わせる (task 20 件)"
         }
       ]
     },
