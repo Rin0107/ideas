@@ -320,19 +320,18 @@
     {
       "idea": "00503-yume-nikki",
       "repo": "Rin0107/yume-nikki",
-      "status": "evaluating",
+      "status": "iterating",
       "stack": "web-db",
       "started": "2026-11-27",
-      "milestone": "v0.7",
-      "iteration": 6,
+      "milestone": "v0.8",
+      "iteration": 7,
       "ticks": {
         "total": 67,
         "phase": 0
       },
       "url": "https://yume-nikki.wakuwaku-factory.workers.dev/",
       "preview": "https://yume-nikki.wakuwaku-factory.workers.dev/",
-      "verdict": "iterate",
-      "planned": "2026-11-30",
+      "planned": "2026-12-01",
       "history": [
         {
           "date": "2026-11-27",
@@ -418,6 +417,11 @@
           "date": "2026-12-01",
           "event": "evaluated",
           "note": "iterate: 主力のアプリなので drop にせず磨き続ける (ブラッシュアップ 6 回でも基準に届かない (わくわく 3・品質 3))"
+        },
+        {
+          "date": "2026-12-01",
+          "event": "planned",
+          "note": "v0.8: 初めて開いても、みんなの夢には見本の夢が流れていて、すぐにスタンプで共感できる。書く・日記・シート・同意・はじめの画面を見本の案 D の形 (印・余白・丸い字・アプリの確かめ) にそろえ、夜は夜の言葉で、空のときも探して無いときも画面で伝わる (task 24 件)"
         }
       ]
     },
