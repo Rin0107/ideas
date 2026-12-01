@@ -2223,6 +2223,37 @@
       ],
       "plan": "2026-12-01"
     },
+    "169": {
+      "issue": 169,
+      "title": "みんなの夢が少ないとき、本物の下に「見本」の夢を並べる",
+      "branch": "wk/t169",
+      "tests": {
+        "tests/unit/plan/v0.7-00-feed-samples.test.tsx": "01519c43db578c765d49736d9a0c0c3cae4f790f64c0e797a1719c71b1145924"
+      },
+      "paths": [
+        "src/samples.ts",
+        "src/Feed.tsx",
+        "src/style.css",
+        "tests/unit/plan/v0.1-14-feed.test.tsx",
+        "tests/unit/plan/v0.5-04-feed-look.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "見本の夢",
+          "run": "npx vitest run tests/unit/plan/v0.7-00-feed-samples.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "流れの前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-14-feed.test.tsx tests/unit/plan/v0.5-04-feed-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
+    },
     "17": {
       "issue": 17,
       "title": "日記の画面: 日付ごとに並べて、キーワードで探す",
@@ -2252,6 +2283,288 @@
         16
       ],
       "plan": "2026-11-27"
+    },
+    "170": {
+      "issue": 170,
+      "title": "見本の夢のスタンプは画面の中だけで数える (サーバーに送らない)",
+      "branch": "wk/t170",
+      "tests": {
+        "tests/unit/plan/v0.7-01-sample-stamps.test.tsx": "a0c2ab59548c5a2eac02de4ea627725989dd655781557e3099c3f9ba99bbe5cf"
+      },
+      "paths": [
+        "src/Feed.tsx",
+        "src/samples.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "見本のスタンプ",
+          "run": "npx vitest run tests/unit/plan/v0.7-01-sample-stamps.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "スタンプの前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-15-stamps-ui.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        169
+      ],
+      "plan": "2026-12-01"
+    },
+    "171": {
+      "issue": 171,
+      "title": "書く画面: 何も書いていない間は「日記に残す」を押せない",
+      "branch": "wk/t171",
+      "tests": {
+        "tests/unit/plan/v0.7-02-write-empty.test.tsx": "260ce17f3c9881223d3448f59725557a03e0d4cfe80e7c30a544b7af70095885"
+      },
+      "paths": [
+        "src/Write.tsx",
+        "tests/unit/app.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "空では押せない",
+          "run": "npx vitest run tests/unit/plan/v0.7-02-write-empty.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "書くの前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-11-write.test.tsx tests/unit/app.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
+    },
+    "172": {
+      "issue": 172,
+      "title": "日記で探して何もないとき「見つかりません」",
+      "branch": "wk/t172",
+      "tests": {
+        "tests/unit/plan/v0.7-03-diary-notfound.test.tsx": "798ca91acb54032dae089a3260d28f17622b4cc4fe89fd227a39db90ba3d3763"
+      },
+      "paths": [
+        "src/Diary.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "見つかりません",
+          "run": "npx vitest run tests/unit/plan/v0.7-03-diary-notfound.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
+    },
+    "173": {
+      "issue": 173,
+      "title": "シートの道具 useSheet を作り、夢をなおすシートを Esc で閉じる",
+      "branch": "wk/t173",
+      "tests": {
+        "tests/unit/plan/v0.7-04-edit-esc.test.tsx": "7c03120b0fb66b929453512f734446b227cabbc0c7e5793526e72af4cc51a818"
+      },
+      "paths": [
+        "src/useSheet.ts",
+        "src/EditSheet.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "夢をなおすを Esc で",
+          "run": "npx vitest run tests/unit/plan/v0.7-04-edit-esc.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "編集の前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-13-edit-sheet.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
+    },
+    "174": {
+      "issue": 174,
+      "title": "アカウントのシートも Esc で閉じ、焦点をシートの中へ",
+      "branch": "wk/t174",
+      "tests": {
+        "tests/unit/plan/v0.7-05-account-esc.test.tsx": "76af82d352ffa7ebb919a2d6bfb168fbfe3aa8ef4ad1fc0c007941add92c0ad1"
+      },
+      "paths": [
+        "src/Account.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "アカウントを Esc で",
+          "run": "npx vitest run tests/unit/plan/v0.7-05-account-esc.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "アカウントの前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-17-account-sheet.test.tsx tests/unit/plan/v0.1-19-handle-ui.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        173
+      ],
+      "plan": "2026-12-01"
+    },
+    "175": {
+      "issue": 175,
+      "title": "下のタブに見本の印 (角丸の四角) を付ける",
+      "branch": "wk/t175",
+      "tests": {
+        "tests/unit/plan/v0.7-06-tab-icons.test.tsx": "4898c160c8a5f4c053db6b4827291587bcf4625782bb231c09cfa2dec680da7c",
+        "tests/unit/plan/v0.7-css.ts": "a4118f7bead6f4b1eeb5ecd89e0844cc610100f10d0cb31dae06462069416cf5"
+      },
+      "paths": [
+        "src/Home.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "タブの印",
+          "run": "npx vitest run tests/unit/plan/v0.7-06-tab-icons.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
+    },
+    "176": {
+      "issue": 176,
+      "title": "夜明けの空を画面に固定した 1 枚にし、タブとの継ぎ目をなくす",
+      "branch": "wk/t176",
+      "tests": {
+        "tests/unit/plan/v0.7-07-tabs-seam.test.ts": "595ce5071a3ba93369860ce1dc4c5d71eb82d11d7bd65e6b7c50446f24cbadca",
+        "tests/unit/plan/v0.7-css.ts": "a4118f7bead6f4b1eeb5ecd89e0844cc610100f10d0cb31dae06462069416cf5"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "継ぎ目なし",
+          "run": "npx vitest run tests/unit/plan/v0.7-07-tabs-seam.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "デザインシステムの前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.5-00-design-system.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
+    },
+    "177": {
+      "issue": 177,
+      "title": "日の出の行に月・太陽の丸い印 (.sun)",
+      "branch": "wk/t177",
+      "tests": {
+        "tests/unit/plan/v0.7-08-sun-mark.test.tsx": "dbbaedaa50c4d2f24ae90327bb97f5eb176300183d329aa53dc1fc3ecbf90047",
+        "tests/unit/plan/v0.7-css.ts": "a4118f7bead6f4b1eeb5ecd89e0844cc610100f10d0cb31dae06462069416cf5"
+      },
+      "paths": [
+        "src/Write.tsx",
+        "src/Feed.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "月と太陽の印",
+          "run": "npx vitest run tests/unit/plan/v0.7-08-sun-mark.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "書くの見た目の前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.5-01-write-look.test.tsx tests/unit/plan/v0.5-04-feed-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
+    },
+    "178": {
+      "issue": 178,
+      "title": "書く画面: 入力欄を残りの高さいっぱいに、余白を見本どおりに",
+      "branch": "wk/t178",
+      "tests": {
+        "tests/unit/plan/v0.7-09-write-well.test.tsx": "715ee19825eb7d8067c8591032cdf38aca4cf874f44738ee4d93524904f9b09f",
+        "tests/unit/plan/v0.7-css.ts": "a4118f7bead6f4b1eeb5ecd89e0844cc610100f10d0cb31dae06462069416cf5"
+      },
+      "paths": [
+        "src/Write.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "書く欄の高さと余白",
+          "run": "npx vitest run tests/unit/plan/v0.7-09-write-well.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "書くの前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.5-01-write-look.test.tsx tests/unit/plan/v0.1-11-write.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
+    },
+    "179": {
+      "issue": 179,
+      "title": "見本の丸い字 Zen Maru Gothic を repo から配る",
+      "branch": "wk/t179",
+      "tests": {
+        "tests/unit/plan/v0.7-10-font.test.ts": "ae0e555dd33393f244b5bae81083af1bc3a66ac6e9046a29f083de9f36a12714"
+      },
+      "paths": [
+        "package.json",
+        "package-lock.json",
+        "src/main.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "丸い字",
+          "run": "npx vitest run tests/unit/plan/v0.7-10-font.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
     },
     "18": {
       "issue": 18,
@@ -2285,6 +2598,311 @@
         17
       ],
       "plan": "2026-11-27"
+    },
+    "180": {
+      "issue": 180,
+      "title": "日記のカード: 上の行に日付と右上の「公開中」、下に本文",
+      "branch": "wk/t180",
+      "tests": {
+        "tests/unit/plan/v0.7-11-diary-card.test.tsx": "2721a5a85b18948453a4d73bf9c160f191aa291c00c1648f9540fb4057a8b53d",
+        "tests/unit/plan/v0.7-css.ts": "a4118f7bead6f4b1eeb5ecd89e0844cc610100f10d0cb31dae06462069416cf5"
+      },
+      "paths": [
+        "src/Diary.tsx",
+        "src/style.css",
+        "tests/unit/plan/v0.1-12-diary.test.tsx",
+        "tests/unit/plan/v0.5-10-write-then-diary.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "日記のカード",
+          "run": "npx vitest run tests/unit/plan/v0.7-11-diary-card.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "日記の前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-12-diary.test.tsx tests/unit/plan/v0.5-10-write-then-diary.test.tsx tests/unit/plan/v0.5-02-diary-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
+    },
+    "181": {
+      "issue": 181,
+      "title": "みんなの夢と日記のカードの間をあける (.feed と .diary)",
+      "branch": "wk/t181",
+      "tests": {
+        "tests/unit/plan/v0.7-12-list-gap.test.tsx": "302bf34052b0e0225261eb7eea0e8d122eef2c853698dfe1c2f8bd3b5041e3f1",
+        "tests/unit/plan/v0.7-css.ts": "a4118f7bead6f4b1eeb5ecd89e0844cc610100f10d0cb31dae06462069416cf5"
+      },
+      "paths": [
+        "src/Feed.tsx",
+        "src/Diary.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "カードの間",
+          "run": "npx vitest run tests/unit/plan/v0.7-12-list-gap.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        180
+      ],
+      "plan": "2026-12-01"
+    },
+    "182": {
+      "issue": 182,
+      "title": "確かめのシート (Confirm) を作り、アカウントを削除に使う",
+      "branch": "wk/t182",
+      "tests": {
+        "tests/unit/plan/v0.7-13-confirm-account.test.tsx": "9966317a3fe50253774def0ca0ae010918ec3978c54137bfc19b599c7475a4ea"
+      },
+      "paths": [
+        "src/Confirm.tsx",
+        "src/Account.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/app.test.tsx",
+        "tests/unit/plan/v0.1-17-account-sheet.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "削除の確かめ",
+          "run": "npx vitest run tests/unit/plan/v0.7-13-confirm-account.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "アカウントの前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-17-account-sheet.test.tsx tests/unit/app.test.tsx tests/unit/plan/v0.5-05-account-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
+    },
+    "183": {
+      "issue": 183,
+      "title": "通報・ミュートの確かめもアプリのシートに",
+      "branch": "wk/t183",
+      "tests": {
+        "tests/unit/plan/v0.7-14-confirm-feed.test.tsx": "54157f373247400ca002d1c2a037657b0cc91cb283db2e2aef0a8ca9534c0f17"
+      },
+      "paths": [
+        "src/Feed.tsx",
+        "tests/unit/plan/v0.1-16-report-mute-ui.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "通報とミュートの確かめ",
+          "run": "npx vitest run tests/unit/plan/v0.7-14-confirm-feed.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "通報の前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-16-report-mute-ui.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        182
+      ],
+      "plan": "2026-12-01"
+    },
+    "184": {
+      "issue": 184,
+      "title": "夢を消す確かめもアプリのシートに",
+      "branch": "wk/t184",
+      "tests": {
+        "tests/unit/plan/v0.7-15-confirm-edit.test.tsx": "fb690014089680b56e6f61f0c942637652bbd9192d0964ad0d4300816628fc15"
+      },
+      "paths": [
+        "src/EditSheet.tsx",
+        "tests/unit/plan/v0.1-13-edit-sheet.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "消す確かめ",
+          "run": "npx vitest run tests/unit/plan/v0.7-15-confirm-edit.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "編集の前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-13-edit-sheet.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        182
+      ],
+      "plan": "2026-12-01"
+    },
+    "185": {
+      "issue": 185,
+      "title": "同意の画面: 縦の真ん中にまとめ、大きな見出しと案 D のチェック",
+      "branch": "wk/t185",
+      "tests": {
+        "tests/unit/plan/v0.7-16-agree-look.test.tsx": "ef36c793fa83493c5c5a248cd2be8658de0b02ab18a06bafcd20af1dfca1a8fa",
+        "tests/unit/plan/v0.7-css.ts": "a4118f7bead6f4b1eeb5ecd89e0844cc610100f10d0cb31dae06462069416cf5"
+      },
+      "paths": [
+        "src/App.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "同意の画面",
+          "run": "npx vitest run tests/unit/plan/v0.7-16-agree-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "同意の前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.5-07-agree-look.test.tsx tests/unit/plan/v0.1-10-agree.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
+    },
+    "186": {
+      "issue": 186,
+      "title": "アカウントのシートの上に頭文字の丸とユーザー名、「パスキー」の行",
+      "branch": "wk/t186",
+      "tests": {
+        "tests/unit/plan/v0.7-17-account-who.test.tsx": "e8b1f4d29cf4a0cb21b5416506b26cf99d51a8cd8b9746b2261778efe8754e50",
+        "tests/unit/plan/v0.7-css.ts": "a4118f7bead6f4b1eeb5ecd89e0844cc610100f10d0cb31dae06462069416cf5"
+      },
+      "paths": [
+        "src/Account.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "頭文字の丸とパスキー",
+          "run": "npx vitest run tests/unit/plan/v0.7-17-account-who.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "アカウントの前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-17-account-sheet.test.tsx tests/unit/plan/v0.1-19-handle-ui.test.tsx tests/unit/plan/v0.5-05-account-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
+    },
+    "187": {
+      "issue": 187,
+      "title": "アカウントのシートの「地域」を既定の select でなく行の右の小さな字に",
+      "branch": "wk/t187",
+      "tests": {
+        "tests/unit/plan/v0.7-18-region-select.test.ts": "ed810b363ed803dcf6692b3b9c9b3d8e6ddb967561c1791246508acd26001949",
+        "tests/unit/plan/v0.7-css.ts": "a4118f7bead6f4b1eeb5ecd89e0844cc610100f10d0cb31dae06462069416cf5"
+      },
+      "paths": [
+        "src/style.css",
+        "src/Account.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "地域の行",
+          "run": "npx vitest run tests/unit/plan/v0.7-18-region-select.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "地域の前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-22-sky-theme.test.tsx tests/unit/plan/v0.1-17-account-sheet.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
+    },
+    "188": {
+      "issue": 188,
+      "title": "アカウントのシートの「ミュートしたユーザー」の一覧とミュートをやめる (#161 の分け直し)",
+      "branch": "wk/t188",
+      "tests": {
+        "tests/unit/plan/v0.7-19-mute-list.test.tsx": "1c7cd6f713545b66a28231803c4eb34ea5a751ec239d03df17972d794cf1f4b4"
+      },
+      "paths": [
+        "src/Account.tsx",
+        "src/style.css",
+        "tests/unit/app.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ミュートの一覧",
+          "run": "npx vitest run tests/unit/plan/v0.7-19-mute-list.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "アカウントのシート",
+          "run": "npx vitest run tests/unit/plan/v0.1-17-account-sheet.test.tsx tests/unit/app.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-01"
+    },
+    "189": {
+      "issue": 189,
+      "title": "はじめの画面: アイコンと大きな名前を縦の真ん中に",
+      "branch": "wk/t189",
+      "tests": {
+        "tests/unit/plan/v0.7-20-welcome-look.test.tsx": "b5f4e3b80309c0e1c2d35a509df4c0ee908a8e35c3800bc67b12485ec302f607",
+        "tests/unit/plan/v0.7-css.ts": "a4118f7bead6f4b1eeb5ecd89e0844cc610100f10d0cb31dae06462069416cf5"
+      },
+      "paths": [
+        "src/App.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "はじめの画面",
+          "run": "npx vitest run tests/unit/plan/v0.7-20-welcome-look.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "はじめの画面の前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.5-06-welcome-look.test.tsx tests/unit/plan/v0.4-01-welcome.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        185
+      ],
+      "plan": "2026-12-01"
     },
     "19": {
       "issue": 19,
