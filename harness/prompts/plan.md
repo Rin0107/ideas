@@ -18,6 +18,7 @@
 
 ## 2. 版の goal を決める
 「一番の弱点」と人の issue から、今夜で成立させる体験を 1〜2 文に。`[security]` のバグがあれば最初の task にする。
+- **計画の前に、アプリで `npm audit --audit-level=high` を流す**。落ちれば (新しい advisory)、tick の CI の security が赤になり、どの task も `wk land` できない。「`npm audit fix` で package-lock.json だけを直す」task を **最初** に置く (paths は `package-lock.json` だけ、受け入れテストは lock の該当パッケージの版を見る)。2026-12-01 に cross-spawn 7.0.6 の critical で yofukashi-seiza の task が全部止まった
 - **見本があるのに、アプリの `docs/design-system.md` が雛形のまま (`<!--` が残る) なら、画面の task より先に「見本の案を design-system.md と src/style.css に写す」task を置く** (role `designer`)。
   見本の選んだ案の色・字の段・余白・角・影・動き・部品を、`:root` の CSS 変数と部品の class にする。受け入れテストは、style.css に見本の主な色の変数があること・design-system.md に `<!--` が残っていないこと、など測れる形で。
   同じ task で **アプリ専用のアイコン** も作る (雛形の星のままにしない。2026-12-01 持ち主「着せ替えとかとべつの favicon、ホームスクリーンに登録したときも別のアイコンに」): 見本の色で、アプリの中身が一目で分かる絵を SVG で描き (`docs/icon.svg`)、`public/icons/icon-512.png`・`icon-192.png`・`icon-180.png` に書き出す。絵は真ん中 80% に収める (maskable で切られない)。32px でも見分けられる太さにする。受け入れテストは、3 つの PNG が雛形のものと違うこと (sha256 が雛形と一致しない)
