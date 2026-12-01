@@ -830,6 +830,33 @@
       ],
       "plan": "2026-11-28"
     },
+    "149": {
+      "issue": 149,
+      "title": "[security] lockfile の cross-spawn を 7.0.7 以上に (npm audit の critical を消す)",
+      "branch": "wk/t149",
+      "tests": {
+        "tests/unit/plan/v0.7-00-lockfile.test.ts": "f9ca51b2f8277171371df3ebf885ad2afc9cd4158001458513183c7021a5050c"
+      },
+      "paths": [
+        "package-lock.json"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "cross-spawn の版",
+          "run": "npx vitest run tests/unit/plan/v0.7-00-lockfile.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "依存の脆弱性",
+          "run": "npm audit --audit-level=high"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-02"
+    },
     "15": {
       "issue": 15,
       "title": "利用規約とプライバシーポリシーの画面 (src/Legal.tsx)",
@@ -860,6 +887,297 @@
         14
       ],
       "plan": "2026-11-28"
+    },
+    "150": {
+      "issue": 150,
+      "title": "[security] DATA.md をログインなしのアプリに合わせる",
+      "branch": "wk/t150",
+      "tests": {
+        "tests/unit/plan/v0.6-11-data-md.test.ts": "45e2ccbc5725b8d4230438fea37f6dd9ef8e2f3d25754a8b0a0f40de29eb9cc3"
+      },
+      "paths": [
+        "DATA.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "DATA.md",
+          "run": "npx vitest run tests/unit/plan/v0.6-11-data-md.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "151": {
+      "issue": 151,
+      "title": "[security] ポリシーの「集めるもの」に、最後に開いていた時刻と送った回数の記録を書く",
+      "branch": "wk/t151",
+      "tests": {
+        "tests/unit/plan/v0.7-05-policy-actions.test.tsx": "4cc95eccebbc5eb2d08a68fa2f6b292c1d5e4aa06b20efcd623d50322d33d655"
+      },
+      "paths": [
+        "src/Legal.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ポリシーの集めるもの",
+          "run": "npx vitest run tests/unit/plan/v0.7-05-policy-actions.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "ポリシーの前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.5-01-policy-truth.test.tsx tests/unit/plan/v0.1-10-legal.test.tsx tests/unit/plan/v0.4-01-key-policy.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "152": {
+      "issue": 152,
+      "title": "人が少ない夜は、星を自分の星のまわりに散らす (spread)",
+      "branch": "wk/t152",
+      "tests": {
+        "tests/unit/plan/v0.6-00-dense-sky.test.ts": "5e92637869fd41b771b2b616c56ed291777eaed2f4413fd904f947b6b95ca075"
+      },
+      "paths": [
+        "src/sky.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "人が少ない夜の星",
+          "run": "npx vitest run tests/unit/plan/v0.6-00-dense-sky.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "空の並びの前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-08-sky-layout.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "153": {
+      "issue": 153,
+      "title": "星の明るさの 3 段を opacity でなく色と光で (くすんだカーキをやめる)",
+      "branch": "wk/t153",
+      "tests": {
+        "tests/unit/plan/v0.6-01-star-tiers.test.tsx": "9bdfce1690d0d952047b0570175c7d66e53fd9e85a62b4b403efa261bd2d1a1a"
+      },
+      "paths": [
+        "src/SkyScreen.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/plan/v0.5-07-star-glow.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "明るさの 3 段",
+          "run": "npx vitest run tests/unit/plan/v0.6-01-star-tiers.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "星の前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.5-07-star-glow.test.tsx tests/unit/plan/v0.1-12-sky-screen.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "154": {
+      "issue": 154,
+      "title": "自分の星は地方によらずいつも data-tier=1 (灰色にならない)",
+      "branch": "wk/t154",
+      "tests": {
+        "tests/unit/plan/v0.6-02-self-bright.test.tsx": "970342fed536568698866ccfa21ca851809726fb30d650d58578b119c536c798"
+      },
+      "paths": [
+        "src/SkyScreen.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "自分の星はいつも明るい",
+          "run": "npx vitest run tests/unit/plan/v0.6-02-self-bright.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "空の前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-12-sky-screen.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "155": {
+      "issue": 155,
+      "title": "星の大きさは 1 時間で 0.4 まで縮む (来た時間の差を見えるように)",
+      "branch": "wk/t155",
+      "tests": {
+        "tests/unit/plan/v0.6-03-star-size.test.ts": "421a4881c74d61b0ac05340b2a37dd414f18c495f555c2232bca10dbcff8bf57"
+      },
+      "paths": [
+        "src/sky.ts",
+        "tests/unit/plan/v0.1-08-sky-layout.test.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "星の大きさ",
+          "run": "npx vitest run tests/unit/plan/v0.6-03-star-size.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "空の並びの前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-08-sky-layout.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "156": {
+      "issue": 156,
+      "title": "ほかの人の星が、それぞれの間合いでゆっくり瞬く",
+      "branch": "wk/t156",
+      "tests": {
+        "tests/unit/plan/v0.6-04-twinkle.test.tsx": "3fe904343ee353ec2bf4d187f44e47f70ad5037815d1c3eef8118d5af41d8e8b"
+      },
+      "paths": [
+        "src/SkyScreen.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "星が瞬く",
+          "run": "npx vitest run tests/unit/plan/v0.6-04-twinkle.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149,
+        153
+      ],
+      "plan": "2026-12-02"
+    },
+    "157": {
+      "issue": 157,
+      "title": "空を止めた所の近くに星がなければ、吹き出しを出さない",
+      "branch": "wk/t157",
+      "tests": {
+        "tests/unit/plan/v0.6-05-no-near-star.test.tsx": "d60360a832b5894bb86c4651b74705a49986d745ca8ba4bb9b9fc58d02260185"
+      },
+      "paths": [
+        "src/SkyScreen.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "近くに星がなければ吹き出しなし",
+          "run": "npx vitest run tests/unit/plan/v0.6-05-no-near-star.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "ドラッグの前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-13-drag.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "158": {
+      "issue": 158,
+      "title": "空を読めないときの「もう一度」を金色の丸いチップに",
+      "branch": "wk/t158",
+      "tests": {
+        "tests/unit/plan/v0.6-06-retry-chip.test.ts": "85b69d67ad0e24c2f25bda09835c9c38276dffe0036bb5145ac80a6913c1a85d"
+      },
+      "paths": [
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "もう一度のチップ",
+          "run": "npx vitest run tests/unit/plan/v0.6-06-retry-chip.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "159": {
+      "issue": 159,
+      "title": "見出しの日時を折り返さない (知らせの文のほうが縮む)",
+      "branch": "wk/t159",
+      "tests": {
+        "tests/unit/plan/v0.6-07-clock-nowrap.test.ts": "396064292eb9355ea9e7e21fb50409bdba3c3130b4ee89d18d350b421f8950ce"
+      },
+      "paths": [
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "日時は 1 行",
+          "run": "npx vitest run tests/unit/plan/v0.6-07-clock-nowrap.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
     },
     "16": {
       "issue": 16,
@@ -893,6 +1211,302 @@
       ],
       "plan": "2026-11-28"
     },
+    "160": {
+      "issue": 160,
+      "title": "見本の丸い字 Zen Maru Gothic を repo から配る",
+      "branch": "wk/t160",
+      "tests": {
+        "tests/unit/plan/v0.6-08-font.test.ts": "762b0a5267a855833d1148f78c50a7f8232df43c01784c99b08fd9776f745b91"
+      },
+      "paths": [
+        "package.json",
+        "package-lock.json",
+        "src/main.tsx",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "丸い字",
+          "run": "npx vitest run tests/unit/plan/v0.6-08-font.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "161": {
+      "issue": 161,
+      "title": "昼の雲を白く (いちばん遠い雲でも 70% の白)",
+      "branch": "wk/t161",
+      "tests": {
+        "tests/unit/plan/v0.6-09-clouds-white.test.ts": "1c26bb0dea77982c2acbb5b852f5e6657b6380737773554ec7ae2c414a33b86a"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "白い雲",
+          "run": "npx vitest run tests/unit/plan/v0.6-09-clouds-white.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "雲の前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.5-20-clouds.test.ts tests/unit/plan/v0.1-19-day.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "162": {
+      "issue": 162,
+      "title": "押せない送るボタンも明るい金色のまま (矢印だけ控えめに)",
+      "branch": "wk/t162",
+      "tests": {
+        "tests/unit/plan/v0.6-10-send-bright.test.ts": "2c923fcfb35d31647c1d353c7df3a848dc7089c51077f31a81355fd51aab3faa"
+      },
+      "paths": [
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "明るい送るボタン",
+          "run": "npx vitest run tests/unit/plan/v0.6-10-send-bright.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "一言の欄の前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.4-10-word-form-colors.test.ts tests/unit/plan/v0.1-17-word-ui.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "163": {
+      "issue": 163,
+      "title": "README と docs (architecture・runbook) を星と一言のアプリに合わせる",
+      "branch": "wk/t163",
+      "tests": {
+        "tests/unit/plan/v0.6-12-docs.test.ts": "8ad6284ef895caf89399f6711bc9a2fd2067b489d874b05cdc795fa4f3623903"
+      },
+      "paths": [
+        "README.md",
+        "docs/architecture.md",
+        "docs/runbook.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "docs",
+          "run": "npx vitest run tests/unit/plan/v0.6-12-docs.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "164": {
+      "issue": 164,
+      "title": "一言を置く e2e は、終わったら一言を消す (本番に残さない)",
+      "branch": "wk/t164",
+      "tests": {
+        "tests/unit/plan/v0.6-13-e2e-cleanup.test.ts": "7a9ec5bab9dc0fce841da0675fe9ae9c579372fd5bdf4c2a6d2cde7cf3f304f3"
+      },
+      "paths": [
+        "tests/e2e/v0.5-11-word-clear.spec.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "e2e の後片付け",
+          "run": "npx vitest run tests/unit/plan/v0.6-13-e2e-cleanup.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "165": {
+      "issue": 165,
+      "title": "⋯ のメニューを見本の小ささに (12px の字・36px の行)",
+      "branch": "wk/t165",
+      "tests": {
+        "tests/unit/plan/v0.6-14-menu-compact.test.ts": "a1a357cff81afe78408598d09ea5802bd6430e9ef262f13708e3c0aa75de64fd"
+      },
+      "paths": [
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "小さなメニュー",
+          "run": "npx vitest run tests/unit/plan/v0.6-14-menu-compact.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "メニューの前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.5-14-menu.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "166": {
+      "issue": 166,
+      "title": "星の光を見本の強さに (--gold-glow 0.7・--self-glow 0.85)",
+      "branch": "wk/t166",
+      "tests": {
+        "tests/unit/plan/v0.6-15-glow.test.ts": "f27a51ab38ae34d4abca76b35ea3ec64d8134b53c4c823685ba879f073f06283"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/plan/v0.5-05-tokens.test.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "光の強さ",
+          "run": "npx vitest run tests/unit/plan/v0.6-15-glow.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "トークンの前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.5-05-tokens.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "167": {
+      "issue": 167,
+      "title": "一言のある星の輪を見えるように (少し離して濃く)",
+      "branch": "wk/t167",
+      "tests": {
+        "tests/unit/plan/v0.6-16-word-ring.test.ts": "aefb19f2c181a9b7346e260dbb96898a69fd5f7bc00df364db72c4d341bfbb3d"
+      },
+      "paths": [
+        "src/style.css",
+        "tests/unit/plan/v0.5-07-star-glow.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "一言の輪",
+          "run": "npx vitest run tests/unit/plan/v0.6-16-word-ring.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "星の前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.5-07-star-glow.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149,
+        153
+      ],
+      "plan": "2026-12-02"
+    },
+    "168": {
+      "issue": 168,
+      "title": "開いたとき、ほかの人の星が少しずつ順に灯る",
+      "branch": "wk/t168",
+      "tests": {
+        "tests/unit/plan/v0.6-17-appear.test.tsx": "20685843030011b835b7df4114bd0a87ac3c175b3eaac2d8a717be5f476aad24"
+      },
+      "paths": [
+        "src/SkyScreen.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "順に灯る",
+          "run": "npx vitest run tests/unit/plan/v0.6-17-appear.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "瞬く",
+          "run": "npx vitest run tests/unit/plan/v0.6-04-twinkle.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149,
+        156
+      ],
+      "plan": "2026-12-02"
+    },
+    "169": {
+      "issue": 169,
+      "title": "昼の吹き出しを雲の上に浮かせる (自分の雲と重ならない)",
+      "branch": "wk/t169",
+      "tests": {
+        "tests/unit/plan/v0.6-18-day-bubble.test.ts": "15df6febdc7eab69779dd80e98ae17a20ef4159386f127498ac237f1c1d64c5d"
+      },
+      "paths": [
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "昼の吹き出し",
+          "run": "npx vitest run tests/unit/plan/v0.6-18-day-bubble.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
     "17": {
       "issue": 17,
       "title": "空をドラッグで動かす・端は反対側へ・「自分の星へ戻る」(◎)",
@@ -922,6 +1536,219 @@
         16
       ],
       "plan": "2026-11-28"
+    },
+    "170": {
+      "issue": 170,
+      "title": "星の近く (24px 以内) をタップしても、その星を選べる",
+      "branch": "wk/t170",
+      "tests": {
+        "tests/unit/plan/v0.6-19-tap-near.test.tsx": "95806b8ff0162122eb8decb12cad738d931a0ff58744104a6b6dd4c8cf1aab4f"
+      },
+      "paths": [
+        "src/SkyScreen.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "近くをタップ",
+          "run": "npx vitest run tests/unit/plan/v0.6-19-tap-near.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "ドラッグとタップの前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-13-drag.test.tsx tests/unit/plan/v0.6-05-no-near-star.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149,
+        157
+      ],
+      "plan": "2026-12-02"
+    },
+    "171": {
+      "issue": 171,
+      "title": "同意のチェックを見本の部品に (角の丸い淡い枠、入れると金色)",
+      "branch": "wk/t171",
+      "tests": {
+        "tests/unit/plan/v0.7-01-consent-check.test.ts": "94c735b0005e95b3af8c327bc26b1a27f440f99603066f8720efbc6e51631a6c"
+      },
+      "paths": [
+        "src/Consent.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "同意のチェック",
+          "run": "npx vitest run tests/unit/plan/v0.7-01-consent-check.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "同意の前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-11-consent.test.tsx tests/unit/plan/v0.4-09-consent-style.test.tsx tests/unit/plan/v0.5-18-consent-parts.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "172": {
+      "issue": 172,
+      "title": "「ひとことを消す」を .btn-quiet の淡い枠の丸に (下線の文字リンクをやめる)",
+      "branch": "wk/t172",
+      "tests": {
+        "tests/unit/plan/v0.7-02-clear-quiet.test.tsx": "6c54332b2501df9b56bb2cf267169f41aab8cc921059316692878fde3e0a34fc"
+      },
+      "paths": [
+        "src/WordForm.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "消すボタン",
+          "run": "npx vitest run tests/unit/plan/v0.7-02-clear-quiet.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "一言の前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-17-word-ui.test.tsx tests/unit/word-form.test.tsx tests/unit/plan/v0.5-10-say-form.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "173": {
+      "issue": 173,
+      "title": "一言の欄の焦点を、オレンジの輪でなく枠の色で示す",
+      "branch": "wk/t173",
+      "tests": {
+        "tests/unit/plan/v0.7-03-input-focus.test.ts": "52f6ac3da131d77c078494407c7ee25543974f08c60b10443733d90649791069"
+      },
+      "paths": [
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "入力欄の焦点",
+          "run": "npx vitest run tests/unit/plan/v0.7-03-input-focus.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "174": {
+      "issue": 174,
+      "title": "一言が 25 字に届いたら「ひとことは 25 字までです」と知らせる",
+      "branch": "wk/t174",
+      "tests": {
+        "tests/unit/plan/v0.7-04-word-limit.test.tsx": "424331aae7d3ce8b5a1c57ff8a51259ef6b961001f9d91d73ca4de6c614f3c8d"
+      },
+      "paths": [
+        "src/WordForm.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "25 字の知らせ",
+          "run": "npx vitest run tests/unit/plan/v0.7-04-word-limit.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "一言の前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.1-17-word-ui.test.tsx tests/unit/plan/v0.5-10-say-form.test.tsx tests/unit/word-form.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "175": {
+      "issue": 175,
+      "title": "⋯ のメニューを吹き出しの上に出し、対象の星を隠さない",
+      "branch": "wk/t175",
+      "tests": {
+        "tests/unit/plan/v0.7-06-menu-above.test.ts": "26799666f09cfddd2e7a47ed6e41c7f95fb87d6f454f428ef8342dac57bb6a51"
+      },
+      "paths": [
+        "src/style.css",
+        "tests/unit/plan/v0.5-14-menu.test.ts",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "メニューは上",
+          "run": "npx vitest run tests/unit/plan/v0.7-06-menu-above.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "メニューの前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.5-14-menu.test.ts tests/unit/plan/v0.1-16-hide.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
+    },
+    "176": {
+      "issue": 176,
+      "title": "見出しの後ろに空の色のぼかしを敷き、星が人数と日時に重ならない",
+      "branch": "wk/t176",
+      "tests": {
+        "tests/unit/plan/v0.7-07-header-scrim.test.ts": "cd0869af2efc610e7c2498aa9169978b80d48631dc757f86034e363e2660d72f"
+      },
+      "paths": [
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "見出しのぼかし",
+          "run": "npx vitest run tests/unit/plan/v0.7-07-header-scrim.test.ts --coverage.enabled=false"
+        },
+        {
+          "name": "見出しの前のテスト",
+          "run": "npx vitest run tests/unit/plan/v0.5-06-sky-gradient.test.ts tests/unit/plan/v0.5-08-count-clock.test.tsx tests/unit/plan/v0.1-20-settings.test.tsx tests/unit/plan/v0.1-13-drag.test.tsx --coverage.enabled=false"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        149
+      ],
+      "plan": "2026-12-02"
     },
     "18": {
       "issue": 18,
