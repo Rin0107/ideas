@@ -438,7 +438,7 @@
     {
       "idea": "00504-yofukashi-seiza",
       "repo": "Rin0107/yofukashi-seiza",
-      "status": "iterating",
+      "status": "evaluating",
       "stack": "web-db",
       "started": "2026-11-27",
       "milestone": "v0.7",
@@ -449,6 +449,7 @@
       },
       "url": "https://yofukashi-seiza.wakuwaku-factory.workers.dev/",
       "preview": "https://yofukashi-seiza.wakuwaku-factory.workers.dev/",
+      "verdict": "iterate",
       "planned": "2026-12-01",
       "history": [
         {
@@ -520,6 +521,11 @@
           "date": "2026-12-02",
           "event": "planned",
           "note": "v0.7: [security] 依存の critical (cross-spawn) を lockfile で直して land を通し直し、v0.6 で届かなかった夜空を仕上げる: 開くと自分の星のまわりに今起きている人の星が 1 画面に散って順に灯り、見本 (案 D) の金色の光でそれぞれの間合いで瞬き、小さな星も指で押せる。DATA.md・ポリシー・docs をログインなしの事実に合わせ、同意・一言の欄・メニューの部品も見本にそろえる (task 28 件)"
+        },
+        {
+          "date": "2026-12-06",
+          "event": "evaluated",
+          "note": "iterate: 主力のアプリなので drop にせず磨き続ける (体験の核が本番で動かない)"
         }
       ]
     },
