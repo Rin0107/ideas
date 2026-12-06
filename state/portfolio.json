@@ -536,7 +536,7 @@
     {
       "idea": "00505-ippyou-kudasai",
       "repo": "Rin0107/ippyou-kudasai",
-      "status": "iterating",
+      "status": "evaluating",
       "stack": "web-db",
       "started": "2026-11-28",
       "milestone": "v0.5",
@@ -547,6 +547,7 @@
       },
       "url": "https://ippyou-kudasai.wakuwaku-factory.workers.dev/",
       "preview": "https://ippyou-kudasai.wakuwaku-factory.workers.dev/",
+      "verdict": "iterate",
       "planned": "2026-11-30",
       "history": [
         {
@@ -598,6 +599,11 @@
           "date": "2026-12-01",
           "event": "planned",
           "note": "v0.5: [前の計画の引き継ぎ] 画面を持ち主が選んだ見本 (案 C カード) のとおりにする: 黒枠のカードを押すと A は朱・B は青緑が割合まで満ち、聞く・マイページ・はじめ・同意・規約も同じ部品でそろい、マイページを開いたままで票が増えていくのが見える。評価 3 (2026-12-01) でもこの見た目と開いたままの票の増え方がほぼ未実装だった (task 28 件)"
+        },
+        {
+          "date": "2026-12-07",
+          "event": "evaluated",
+          "note": "iterate: 主力のアプリなので drop にせず磨き続ける (ブラッシュアップ 4 回でも基準に届かない (わくわく 2・品質 2))"
         }
       ]
     },
