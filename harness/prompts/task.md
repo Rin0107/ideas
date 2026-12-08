@@ -44,7 +44,8 @@ cd <手順 1 の pwd> && wk land <N>
 - push が non-fast-forward で拒否されたら、`git fetch origin && git merge -q --no-edit origin/wk/t<N>` (rebase も force push もしない) → `wk verify <N>` → push
 - `request_changes` なら直して (変えてよいファイルの中で)、コミット → `wk verify` → push → `wk land`。**最大 2 回**
 - CI が赤なら `gh run list --repo <repo> --branch wk/t<N>` と `gh run view <run の ID> --repo <repo> --log-failed` を読んで直す。原因が工場・雛形の側なら `result: fix`
-- CI のジョブが 20 分以上 `in_progress`・`queued` のまま進まないときは、1 回だけ `gh run rerun <run の ID> --repo <repo>` してから `wk land` をやり直す。それでも進まなければ `result: fix`
+- CI のジョブが 20 分以上 `in_progress`・`queued` のまま進まない・run が 1 つも作られない (`startup_failure` を含む) ときは、1 回だけ `gh run rerun <run の ID> --repo <repo>` してから `wk land` をやり直す。それでも進まなければ **手順 6 (`wk attempt` → `result: retry`)**。fix にしない
+- **同じ task で `result: fix` を 2 回返さない**: fix は試行を数えないので、wk はすぐ同じ task をまた渡す。この task がすでに fix で返された (同じ tick で直前に渡された・issue のコメントや前の tick の note に同じ理由がある) なら、状況が変わっていない限り手順 6 (`wk attempt` → `result: retry`) で終える。上限で wk:blocked になり、次の計画が分け直す。CI の security が lockfile (変えてよいファイルの外) で赤のときも同じ。2026-12-01 は #190 が fix で 11 回、2026-12-08 は #182 が fix で 10 回、同じ所で返され、12-02〜12-06 は連続失敗で止まった
 
 ## 5. 出して片付ける
 ```bash
@@ -52,7 +53,8 @@ cd $APP && git pull --ff-only origin main
 wk deploy
 git -C $APP worktree remove ~/src/wakuwaku/.wt/<名前>-t<N>
 ```
-`wk deploy` が落ちたら `result: fix` (detail に出力)。merge・deploy まで済んだら `result: ok`。
+`wk deploy` が「中身がいま置いたものと違う (古い版が出ている)」だけで落ちたら、配信の入れ替えが遅れているだけのことがある。先に worktree を片付けて (下の 3 行目) から、もう 1 回だけ `wk deploy` する (12-01 の #93 #103、12-08 の #180)。
+それでも、またはほかの理由で `wk deploy` が落ちたら `result: fix` (detail に出力)。merge・deploy まで済んだら `result: ok`。
 
 ## 6. できなかったとき
 ```bash

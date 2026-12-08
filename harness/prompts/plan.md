@@ -43,6 +43,8 @@ cd ~/src/wakuwaku/.wt/<名前>-plan && npm ci
 - 書いたら、そのテストが **今は落ちる** ことを自分で走らせて確かめる (wk plan も確かめ、通るものがあれば登録しない)
 - テストは `.github/` `wk.json` `.claude/` などの守りの部分に置かない
 - **前の受け入れテストと矛盾しないか** 確かめる。`tests/plan/`・`e2e/` だけでなく **`src/**/*.test.*` も含めたテストのファイル全部** を、変える画面・関数・class の名前と、変える値 (色・文言・CSS の値・時間) で grep する。両立しないなら、どちらを優先するか決め、古いテストのファイルを `paths` に入れて、steps に直し方 (どの AC をどう変えるか) を書く。11-21 の #22 は、古い e2e (AC-44-1) が変えてよいファイルの外にあり、2 回とも通せなかった。11-24〜11-29 も同じ形で 14 回 retry した (kisekae-closet #133 は `src/` の cutout.test.ts の `top: 0;`、ippyou-kudasai #34 は前の版の AC の色 `#e4572e`、yofukashi-seiza #14 は古い画面を見る e2e)
+- **古いテストが「今のふるまい」を期待していないか** も見る。task が変えるふるまい (ステータス `401`・「押しても何もしない」・出ない要素) を、古いテストが期待として書いていれば矛盾。そのファイルを `paths` に入れ、steps にどの期待をどう変えるか書く (12-01 の yofukashi-seiza #82 は `stars.test.ts` の 401、yume-nikki #161 は `app.test.tsx` の「ミュートしたら何もしない」で 2 回ずつ retry)
+- **受け入れテストの選択子が、今の画面のほかの要素に当たらないか** 確かめる。`getByRole`・`getByLabelText`・`getByText` の名前を `src/` で grep し、同じ名前・同じ role の要素 (入力欄・ボタン) がほかにあれば、`within(...)` や `data-testid` で範囲を絞る (12-01 の yofukashi-seiza #104 は `bubble()` が WordForm の入力欄にも当たり、作りでは通せなかった)
 - **受け入れテストは「今の main + その task の作り」だけで通る** ようにする。ほかの task が作る API・画面・関数を使うテストを書かない。使うなら、作る側の task を **前に** 置いて `after` に入れ、`steps` にも「#<前の task> が main に入っている前提」と書く。11-28〜12-01 に 6 回、後ろの task (一言の API・GET /api/gallery・書く画面) を待つテストで retry した
 - **工場が変えられないファイルを、消す・変える task にしない**: アプリの `wk.json` の `protected` (例 `src/worker/auth.ts` `session.ts` `db.ts` `migrations/`)、仕様のフォルダ (`.tla` `.smt2` などの形式仕様)、`.github/` `.claude/`。guard と `wk land` が止めるので、steps・paths・受け入れテストに入れない (`grep` で確かめる)。どうしても要るなら task にせず `wk human` で頼み、その間はそのファイルを残したまま通る task にする。11-28〜11-30 に recommend.smt2・Access.tla・auth.ts の削除で 9 回 retry・human になった
 
