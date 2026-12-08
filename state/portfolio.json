@@ -320,7 +320,7 @@
     {
       "idea": "00503-yume-nikki",
       "repo": "Rin0107/yume-nikki",
-      "status": "iterating",
+      "status": "evaluating",
       "stack": "web-db",
       "started": "2026-11-27",
       "milestone": "v0.9",
@@ -331,6 +331,7 @@
       },
       "url": "https://yume-nikki.wakuwaku-factory.workers.dev/",
       "preview": "https://yume-nikki.wakuwaku-factory.workers.dev/",
+      "verdict": "iterate",
       "planned": "2026-12-06",
       "history": [
         {
@@ -432,6 +433,11 @@
           "date": "2026-12-06",
           "event": "planned",
           "note": "v0.9: [security] 全角の長音で区切った電話番号も止めたうえで、初めて開いてもみんなの夢に見本の夢が流れ、すぐにスタンプで共感できる。書く・日記・シート・同意・はじめの画面を案 D の形 (印・余白・丸い字・アプリの確かめ) にそろえ、夜は選んだ地域の夜の言葉で、空のときも探して無いときも画面で伝わる (task 29 件)"
+        },
+        {
+          "date": "2026-12-08",
+          "event": "evaluated",
+          "note": "iterate: 主力のアプリなので drop にせず磨き続ける (体験の核が本番で動かない)"
         }
       ]
     },
