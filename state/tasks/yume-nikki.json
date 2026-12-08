@@ -4705,6 +4705,132 @@
       ],
       "plan": "2026-12-06"
     },
+    "255": {
+      "issue": 255,
+      "title": "[security] 中黒・ドット・波ダッシュ・スラッシュで区切った電話番号も止める",
+      "branch": "wk/t255",
+      "tests": {
+        "tests/unit/plan/v0.10-00-pii-separators.test.ts": "1809913704fb54b539b1a8266f760571922837540df4c145b2edf01ce3b7336a"
+      },
+      "paths": [
+        "src/pii.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "区切りの記号の電話番号",
+          "run": "npx vitest run tests/unit/plan/v0.10-00-pii-separators.test.ts"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-08"
+    },
+    "256": {
+      "issue": 256,
+      "title": "[security] 見えない字 (ゼロ幅の空白など) を挟んだ個人情報も止め、見えない字だけの夢を断る",
+      "branch": "wk/t256",
+      "tests": {
+        "tests/unit/plan/v0.10-01-pii-invisible.test.ts": "e5bf3a8bb9d7df451b8aeb0b9c831a1c465b49d1813e04732cea8c50b2517955"
+      },
+      "paths": [
+        "src/pii.ts",
+        "src/worker/api.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "見えない字",
+          "run": "npx vitest run tests/unit/plan/v0.10-01-pii-invisible.test.ts"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        255
+      ],
+      "plan": "2026-12-08"
+    },
+    "257": {
+      "issue": 257,
+      "title": "見本の夢を 12 件にし、1 件ずつ違うユーザー名を付ける",
+      "branch": "wk/t257",
+      "tests": {
+        "tests/unit/plan/v0.10-02-sample-names.test.tsx": "bf524e499ab06e39cabfd68bcf16726326740078e19512663c7900f481012145"
+      },
+      "paths": [
+        "src/samples.ts",
+        "tests/unit/plan/v0.7-00-feed-samples.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "見本の名前",
+          "run": "npx vitest run tests/unit/plan/v0.10-02-sample-names.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-08"
+    },
+    "258": {
+      "issue": 258,
+      "title": "見本の「見本」の印を控えめな色にする (.badge.sample)",
+      "branch": "wk/t258",
+      "tests": {
+        "tests/unit/plan/v0.10-03-sample-badge.test.tsx": "290e0318d0f962f07cf402aa0aa4e783077c594496d1adf1e505ce2b971c108d"
+      },
+      "paths": [
+        "src/Feed.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "見本の印",
+          "run": "npx vitest run tests/unit/plan/v0.10-03-sample-badge.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        257
+      ],
+      "plan": "2026-12-08"
+    },
+    "259": {
+      "issue": 259,
+      "title": "下のタブの後ろに --sheet の下敷きを敷き、本文と重ならないようにする",
+      "branch": "wk/t259",
+      "tests": {
+        "tests/unit/plan/v0.10-04-tabs-underlay.test.ts": "bdf43361139eb8551588119ea5a94b8969230c3ea5d07d2884d21ea212ed9633"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "タブの下敷き",
+          "run": "npx vitest run tests/unit/plan/v0.10-04-tabs-underlay.test.ts"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-08"
+    },
     "26": {
       "issue": 26,
       "title": "日の出と日の入りの計算 (src/sun.ts) と地域の一覧 (src/regions.ts)",
@@ -4729,6 +4855,256 @@
         }
       ],
       "plan": "2026-11-27"
+    },
+    "260": {
+      "issue": 260,
+      "title": "押せない主のボタンを濁った茶色でなく、静かな灰色の形にする",
+      "branch": "wk/t260",
+      "tests": {
+        "tests/unit/plan/v0.10-05-disabled-btn.test.ts": "0009b934b7023bd6dbff769f57cb6fcd95e051482c945f360cb0c85a1248669b"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "押せないボタン",
+          "run": "npx vitest run tests/unit/plan/v0.10-05-disabled-btn.test.ts"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-08"
+    },
+    "261": {
+      "issue": 261,
+      "title": "文字の段を一回り大きくする (--fs-xs〜--fs-xl)",
+      "branch": "wk/t261",
+      "tests": {
+        "tests/unit/plan/v0.10-06-type-scale.test.ts": "25d3f3a63df53db1a9bdd7f631cab24eb64e5ce5a59d5b27149b52caf145d1a0"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/plan/v0.7-16-agree-look.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "文字の段",
+          "run": "npx vitest run tests/unit/plan/v0.10-06-type-scale.test.ts"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-08"
+    },
+    "262": {
+      "issue": 262,
+      "title": "同意の画面の上にアプリのアイコンを置き、チェックの文の 1 字だけの行をなくす",
+      "branch": "wk/t262",
+      "tests": {
+        "tests/unit/plan/v0.10-07-agree-mark.test.tsx": "f4517548de373216f5bf5a971816bbdaccc81e1743e266869c897b4e6939fbd0"
+      },
+      "paths": [
+        "src/App.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/plan/v0.7-16-agree-look.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "同意の画面の印",
+          "run": "npx vitest run tests/unit/plan/v0.10-07-agree-mark.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        261
+      ],
+      "plan": "2026-12-08"
+    },
+    "263": {
+      "issue": 263,
+      "title": "入力欄のフォーカスの縁を 1 本にする (輪と枠の二重をなくす)",
+      "branch": "wk/t263",
+      "tests": {
+        "tests/unit/plan/v0.10-08-focus-ring.test.ts": "3433271d3a85a693f558c70933fc8c4d16149693aa48d99252457c5db3b89ed1"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "フォーカスの縁",
+          "run": "npx vitest run tests/unit/plan/v0.10-08-focus-ring.test.ts"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-08"
+    },
+    "264": {
+      "issue": 264,
+      "title": "日記の探す欄の × をブラウザ既定でなく案 D の「×」ボタンにする",
+      "branch": "wk/t264",
+      "tests": {
+        "tests/unit/plan/v0.10-09-search-clear.test.tsx": "098169a0d0fcde5db1511516bb9efb64a8d7ff4aafee407b9d2ff1d3a95a4bf3"
+      },
+      "paths": [
+        "src/Diary.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "探す欄の ×",
+          "run": "npx vitest run tests/unit/plan/v0.10-09-search-clear.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-08"
+    },
+    "265": {
+      "issue": 265,
+      "title": "アカウントのシートの「ミュートしたユーザー」の行の右に人数を出す",
+      "branch": "wk/t265",
+      "tests": {
+        "tests/unit/plan/v0.10-10-mute-count.test.tsx": "928f1f721212d7c145a258318b3ad0be3814ca028601a3bb59502faa5629e908"
+      },
+      "paths": [
+        "src/Account.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ミュートの人数",
+          "run": "npx vitest run tests/unit/plan/v0.10-10-mute-count.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-08"
+    },
+    "266": {
+      "issue": 266,
+      "title": "ミュートの一覧が空のときの「いません」を余白のある控えめな表示にする",
+      "branch": "wk/t266",
+      "tests": {
+        "tests/unit/plan/v0.10-11-mutes-empty.test.tsx": "9ce88ca172562215f92a87f9108b0ea33f8ccad364e8686ebf2afbba73aed833"
+      },
+      "paths": [
+        "src/Account.tsx",
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "空のミュート",
+          "run": "npx vitest run tests/unit/plan/v0.10-11-mutes-empty.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        265
+      ],
+      "plan": "2026-12-08"
+    },
+    "267": {
+      "issue": 267,
+      "title": "夢をなおすシートの「この夢を消す」を控えめな灰色の小さな字にする",
+      "branch": "wk/t267",
+      "tests": {
+        "tests/unit/plan/v0.10-12-quiet-delete.test.ts": "34e0eeae7e20e5f67be13fe16e8125ed0ac806a378e67eec8bc547574c3fa8ca"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "消すの字",
+          "run": "npx vitest run tests/unit/plan/v0.10-12-quiet-delete.test.ts"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-08"
+    },
+    "268": {
+      "issue": 268,
+      "title": "押したスタンプの丸を弾ませる (.pop)",
+      "branch": "wk/t268",
+      "tests": {
+        "tests/unit/plan/v0.10-13-stamp-pop.test.tsx": "ea910812d1ccc6cc3f83e0ea71e1ebc193e83264f68af556b346230ba4b42747"
+      },
+      "paths": [
+        "src/Feed.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "スタンプの弾み",
+          "run": "npx vitest run tests/unit/plan/v0.10-13-stamp-pop.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        258
+      ],
+      "plan": "2026-12-08"
+    },
+    "269": {
+      "issue": 269,
+      "title": "公開して残したときの知らせを「残して公開しました」にする",
+      "branch": "wk/t269",
+      "tests": {
+        "tests/unit/plan/v0.10-14-published-status.test.tsx": "a66c57cfd4f34c3b1e500fa2d3fed4b7b4cf8d24edce42e6e85f4e73066a8fa3"
+      },
+      "paths": [
+        "src/Write.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "公開の知らせ",
+          "run": "npx vitest run tests/unit/plan/v0.10-14-published-status.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-08"
     },
     "27": {
       "issue": 27,
@@ -4766,6 +5142,132 @@
         26
       ],
       "plan": "2026-11-27"
+    },
+    "270": {
+      "issue": 270,
+      "title": "ボタンと公開範囲の丸ボタンを指で押しやすい大きさにする",
+      "branch": "wk/t270",
+      "tests": {
+        "tests/unit/plan/v0.10-15-tap-size.test.ts": "4cf9cd5d2b11942979f4c609a79c12d936f1564923f37e4410c1c0de7627ef62"
+      },
+      "paths": [
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "押しやすさ",
+          "run": "npx vitest run tests/unit/plan/v0.10-15-tap-size.test.ts"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-08"
+    },
+    "271": {
+      "issue": 271,
+      "title": "スタンプの棚の絵文字を 40px の丸にし、夢の下のスタンプも押しやすくする",
+      "branch": "wk/t271",
+      "tests": {
+        "tests/unit/plan/v0.10-16-shelf-size.test.ts": "ae7fb0bc7a8516e68fdaa875a7bc57b462ae483e88897e4173b9c24bd6086c77"
+      },
+      "paths": [
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "棚の大きさ",
+          "run": "npx vitest run tests/unit/plan/v0.10-16-shelf-size.test.ts"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-08"
+    },
+    "272": {
+      "issue": 272,
+      "title": "書く欄で ⌘+Enter / Ctrl+Enter を押すと残す",
+      "branch": "wk/t272",
+      "tests": {
+        "tests/unit/plan/v0.10-17-write-shortcut.test.tsx": "ef19746956bf2d8b01d28ba12cb78a15827782bfbcfdb24e1283fe83a69dd492"
+      },
+      "paths": [
+        "src/Write.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "キーで残す",
+          "run": "npx vitest run tests/unit/plan/v0.10-17-write-shortcut.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        269
+      ],
+      "plan": "2026-12-08"
+    },
+    "273": {
+      "issue": 273,
+      "title": "アカウントのシートの「パスキー」の行の右を「この端末」にする",
+      "branch": "wk/t273",
+      "tests": {
+        "tests/unit/plan/v0.10-18-passkey-device.test.tsx": "7ed5607222e6e3c5aa56979b823bba406f58585cfa8b936deefb9dd001ef2c7d"
+      },
+      "paths": [
+        "src/Account.tsx",
+        "tests/unit/plan/v0.7-17-account-who.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "パスキーの行",
+          "run": "npx vitest run tests/unit/plan/v0.10-18-passkey-device.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        266
+      ],
+      "plan": "2026-12-08"
+    },
+    "274": {
+      "issue": 274,
+      "title": "見本の夢の並びを、開いた日ごとにずらす",
+      "branch": "wk/t274",
+      "tests": {
+        "tests/unit/plan/v0.10-19-sample-order.test.tsx": "7b725013216bbc2c44abdde61af2e7f615116d64a9cad6391cc9ac83f710804e"
+      },
+      "paths": [
+        "src/samples.ts",
+        "src/Feed.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "見本の並び",
+          "run": "npx vitest run tests/unit/plan/v0.10-19-sample-order.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        268
+      ],
+      "plan": "2026-12-08"
     },
     "28": {
       "issue": 28,

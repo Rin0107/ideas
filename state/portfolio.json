@@ -320,19 +320,18 @@
     {
       "idea": "00503-yume-nikki",
       "repo": "Rin0107/yume-nikki",
-      "status": "evaluating",
+      "status": "iterating",
       "stack": "web-db",
       "started": "2026-11-27",
-      "milestone": "v0.9",
-      "iteration": 8,
+      "milestone": "v0.10",
+      "iteration": 9,
       "ticks": {
         "total": 117,
         "phase": 0
       },
       "url": "https://yume-nikki.wakuwaku-factory.workers.dev/",
       "preview": "https://yume-nikki.wakuwaku-factory.workers.dev/",
-      "verdict": "iterate",
-      "planned": "2026-12-06",
+      "planned": "2026-12-08",
       "history": [
         {
           "date": "2026-11-27",
@@ -438,6 +437,11 @@
           "date": "2026-12-08",
           "event": "evaluated",
           "note": "iterate: 主力のアプリなので drop にせず磨き続ける (体験の核が本番で動かない)"
+        },
+        {
+          "date": "2026-12-08",
+          "event": "planned",
+          "note": "v0.10: [security] 中黒・ドット・見えない字で区切った電話番号も止めたうえで、みんなの夢の見本がそれぞれの名前で日ごとに違う順に流れ、押したスタンプが弾んで共感の手応えがある。下のタブは本文と重ならず、字とボタンは一回り大きく、押せないボタン・フォーカス・探す欄・シートの細部まで案 D にそろえる (task 20 件)"
         }
       ]
     },
