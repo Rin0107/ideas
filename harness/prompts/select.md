@@ -17,6 +17,7 @@ wk candidates > /tmp/wk-candidates.json   # 日付で決まる 15 件
 `harness/rubric.md` の select の基準で、**15 件全部** を採点し、JSON の配列にする。
 - `sensitive` は厳しく: 体験の核に、重要な情報をサーバーに持つ必要があるなら true。迷ったら true
 - 「ブラウザの中だけで完結させる形」に変えれば成立するなら、その形で `data_plan` を書き、false にしてよい
+- アカウントが要るなら、ログインは Google だけ (2026-12-09 持ち主の決定)。パスキーや合言葉のログインを前提にした data_plan を書かない
 - `needs_server` も同じ: サーバーなしの形 (ブラウザの中・日付から決まる・URL で渡す) で核が成り立つなら false。成り立たないなら true
 ```bash
 wk select --scores /tmp/wk-scores.json

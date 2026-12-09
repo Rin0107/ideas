@@ -1,0 +1,61 @@
+diff --git a/docs/DESIGN-v3.md b/docs/DESIGN-v3.md
+index 279b3cd4d..054e7f338 100644
+--- a/docs/DESIGN-v3.md
++++ b/docs/DESIGN-v3.md
+@@ -153,7 +153,8 @@ v2 との違い:
+   - URL は `https://<repo 名>.<web_db.subdomain>.workers.dev/`。D1 の database_id は `factory.json` の `web_db.d1` (人が作る。docs/SETUP.md §7)。空なら deploy は人の作業待ちで止まる
+ - 評価が ship でも drop でも iterate にする。捨てず、出して終わりにせず、磨き続ける
+ - 主力のアプリ `00502-kisekae-closet` は §7.1 (サーバーを持たない・ログインを作らない) の、持ち主が決めた例外。
+-  - ログインはパスキーだけ。サーバーにあるのはランダムな利用者 ID・公開鍵・使った回数
++  - ログインは Google だけ (2026-12-09 持ち主の決定。パスキーはやめた)。scope は openid だけ、サーバーにあるのはランダムな利用者 ID と Google の sub の SHA-256 の指紋だけ。client secret は持たない (id_token を Google の公開鍵で確かめる)
++  - ほかのログインのあるアプリ (yume-nikki・ippyou-kudasai・kanarazu-hitori) も同じ。パスキー・パスワード・メールのリンク・ほかの OAuth は作らない
+   - 服は写真で登録する (持ち主の指定)。端末で再エンコードして Exif を消し、サーバーも Exif の残った写真を受け取らない。D1 に 1 枚 300KB まで、本人にだけ返す
+   - 場所は端末だけ。天気はブラウザが Open-Meteo を直接読む
+   - サーバーに置くのは服 (写真)・コーデ・その日の気温と湿度の数字だけ
+diff --git a/docs/DESIGN.md b/docs/DESIGN.md
+index fcfdc6deb..5b27cde76 100644
+--- a/docs/DESIGN.md
++++ b/docs/DESIGN.md
+@@ -232,7 +232,7 @@ cmd/wk, internal/      制御 CLI
+ 
+ | 持たない (禁止) | 代わりにどうするか |
+ |---|---|
+-| アカウント・ログイン・パスワード・メールアドレス・電話番号・住所・本名 | ログインを作らない。必要なら「ブラウザに保存した合言葉 (ランダム ID)」だけ |
++| アカウント・ログイン・パスワード・メールアドレス・電話番号・住所・本名 | ログインを作らない。必要なら「ブラウザに保存した合言葉 (ランダム ID)」だけ。持ち主がログインを決めたアプリ (docs/DESIGN-v3.md §10) は **Google だけ** (2026-12-09。scope は openid だけ・sub の指紋だけ・client secret なし)。パスキーや他のログインは作らない |
+ | 支払い情報・課金 | 作らない (マネタイズは「なし」か、外部の寄付リンクだけ) |
+ | 位置の履歴・写真・音声・健康・日記など、個人の生活がわかるもの | ブラウザの中だけで処理し、外に送らない |
+ | 他人の情報、未成年の情報 | 扱うアイディアは選ばない |
+diff --git a/harness/PLAN.md b/harness/PLAN.md
+index 8f2d6d50c..84fb41fcf 100644
+--- a/harness/PLAN.md
++++ b/harness/PLAN.md
+@@ -33,6 +33,7 @@ git add -A && git commit -m "<phase>: <何を>" && git fetch -q origin main && g
+ そして 1 に戻る。
+ 
+ ## してはいけないこと
++- Google 以外のログインを計画する。**ログインは Google だけ** (2026-12-09 持ち主「きせかえもほかも、ぱすきーじゃなくてGoogleろぐいんだけ、にして」)。パスキー・パスワード・メールのリンク・ほかの OAuth などのログインは作らない・計画しない。形は yume-nikki などの `src/worker/google.ts` と同じ: OpenID Connect の id_token を Google の公開鍵で確かめる・scope は `openid` だけ (メール・名前・顔の画像を頼まない)・サーバーには sub の SHA-256 の指紋だけ・client secret は持たない。クライアント ID (公開してよい値) は `src/worker/google-client.ts`
+ - 重要な情報を持つ機能を計画する。秘密情報のファイル・環境変数を読む
+ - 守りの部分 (`protected_paths`) を変える。`gh pr merge` `git push origin main` を直接使う
+ - 有料のプラン・サービス・API を使う
+diff --git a/harness/TICK.md b/harness/TICK.md
+index bd24b8afa..8bd5c4f63 100644
+--- a/harness/TICK.md
++++ b/harness/TICK.md
+@@ -36,6 +36,7 @@ wk done --result <ok|retry|fix|human> --note "<1 行>" [--detail <本文のフ
+ - 最後の発言は必ず `wk done` のあと。聞きたいことがあっても聞かない。分からなければ `--result fix` で detail に書く
+ 
+ ## してはいけないこと (guard と wk も止めるが、頼らない)
++- Google 以外のログイン (パスキー・パスワード・メールのリンク・ほかの OAuth) を作る。**ログインは Google だけ** (2026-12-09 持ち主「きせかえもほかも、ぱすきーじゃなくてGoogleろぐいんだけ、にして」)。パスキー・パスワード・メールのリンク・ほかの OAuth などのログインは作らない・計画しない
+ - 受け入れテスト・完了条件のコマンドを変える・消す・skip する (wk verify が見つけて通さない)
+ - issue の「変えてよいファイル」の外を変える
+ - 重要な情報 (個人情報・認証情報・支払い・位置・IP) を持つ機能を作る。秘密情報のファイル・環境変数を読む
+diff --git a/harness/rubric.md b/harness/rubric.md
+index 3bceefc2c..6eaab7ffd 100644
+--- a/harness/rubric.md
++++ b/harness/rubric.md
+@@ -48,3 +48,5 @@
+ | weakest | わくわくを一番下げている点を 1 つ (iterate の材料) |
+ 
+ **`[security]` のバグが 1 つでもあれば core_works は false にする** (セキュリティが最優先)。
++
++**ログインは Google だけ** (2026-12-09 持ち主の決定)。Google 以外のログイン (パスキー・パスワード・メールのリンク・ほかの OAuth) が画面か API にあれば `[security]` として bugs に書く。Google のログインでも、scope に openid のほかを頼む・メールや名前を受け取る・sub をそのまま保存する・client secret を持つなら `[security]`。

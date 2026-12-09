@@ -1,0 +1,968 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 99fa08d..dad1de8 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -20,7 +20,7 @@ wakuwaku factory が作るアプリ (stack: web-db。ログインと D1 を持
+ 
+ - `src/worker/index.ts` — 入口。Origin の検査・ログイン・セッション・アカウントの削除
+ - `src/worker/api.ts` — ログインした利用者の API。**機能はここに足す** (Store の関数を呼ぶだけ)
+-- 守りの部分: `src/worker/security.ts` `auth.ts` `session.ts` `db.ts` `photo.ts`、`migrations/`
++- 守りの部分: `src/worker/security.ts` `google.ts` `session.ts` `db.ts` `photo.ts`、`migrations/`
+ - 画面: `src/App.tsx` など。決まり (おすすめ・天気) は純粋な関数 (`src/recommend.ts` `src/weather.ts`)
+ 
+ ## 正しさの決まり (docs/TESTING.md)
+@@ -50,4 +50,4 @@ wakuwaku factory が作るアプリ (stack: web-db。ログインと D1 を持
+ ## 変えてはいけないもの (guard が止める)
+ 
+ `.github/` `.claude/` `scripts/` `wk.json` `wrangler.jsonc` `vitest.config.ts` `stryker.config.json` `spec/README.md`、
+-`src/worker/security.ts` `src/worker/auth.ts` `src/worker/session.ts` `src/worker/db.ts` `src/worker/photo.ts` `migrations/` (wk.json の protected)
++`src/worker/security.ts` `src/worker/google.ts` `src/worker/session.ts` `src/worker/db.ts` `src/worker/photo.ts` `migrations/` (wk.json の protected)
+diff --git a/DATA.md b/DATA.md
+index 7055f44..c61bae0 100644
+--- a/DATA.md
++++ b/DATA.md
+@@ -10,7 +10,6 @@
+ | -------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+ | `users`        | ランダムな利用者 ID・作った時刻                                                                           | 服とコーデを誰のものか分けるため。名前もメールも持たない                             |
+ | `google_logins` | Google のアカウントの番号 (sub) の **SHA-256 の指紋**・利用者 ID・つないだ時刻 | ログインのため (ログインは Google だけ、2026-12-09)。メール・名前・顔の画像・sub そのものは持たない。指紋から Google のアカウントは分からない |
+-| `passkeys` | 使わない (空。パスキーはやめた。0004 の migration で中身を消した。表は守りの部分の src/worker/auth.ts を消すときに一緒に消す) | 使わない |
+ | `challenges` | Google のログインの state と nonce (ランダム)・用途・期限 (5 分) | 別の画面から持ち込んだ id_token を受けないため。使ったら消す |
+ | `logins`       | セッションの **SHA-256 の指紋**・利用者 ID・期限 (30 日)                                                  | ログインを続けるため。Cookie の値そのものは持たない                                  |
+ | `clothes`      | 服の写真 (Exif を消したもの、300KB まで)・種類・暖かさ (1〜5)・自分で付けたラベル (40 文字まで。例: 通勤)・型紙の印 (肩先・袖口などが写真のどこか。写真の幅・高さに対する割合の数 2〜6 組と、こものの置き場所の語) | 着せ替えとおすすめのため。印は服そのものの情報 (docs/spec-v2-fitting.md) |
+diff --git a/docs/architecture.md b/docs/architecture.md
+index f49484c..1445a26 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -28,7 +28,6 @@
+   - `db.ts` (守り) — D1 に触れる唯一の場所。全部 userId で絞る。件数の上限 (`LIMITS`)
+   - `google.ts` — Google のログイン (OpenID Connect の id_token を Google の公開鍵で確かめる。scope は openid だけ。client secret なし)。state と nonce は D1 に 5 分
+   - `google-client.ts` — Google の OAuth クライアント ID (公開してよい値)
+-  - `auth.ts` (守り、もう呼ばない) — パスキーの名残。人が消す
+   - `session.ts` (守り) — `__Host-sid` Cookie と、D1 の指紋 (SHA-256)
+   - `photo.ts` (守り) — 写真の検査 (WebP/JPEG・300KB・Exif/XMP/IPTC なし)
+   - `security.ts` (守り) — 守りのヘッダー
+diff --git a/docs/runbook.md b/docs/runbook.md
+index 6db3b00..c8adcbb 100644
+--- a/docs/runbook.md
++++ b/docs/runbook.md
+@@ -31,6 +31,5 @@
+ <!-- 不安定なテストの記録 (日付・どのテスト・原因・直し方)。再実行で通すのは直したことにならない -->
+ 
+ ## 依存
+-- `@simplewebauthn/server` 14.0.3 — 守りの部分の src/worker/auth.ts (もう呼ばない) のためだけに残している。auth.ts を消すときに外す
+ - Google のログインは依存なし (Web Crypto で id_token の署名を確かめる)
+ - `zod` — 入力の検査。`react`・`react-dom` — 画面
+diff --git a/migrations/0005_drop_passkeys.sql b/migrations/0005_drop_passkeys.sql
+new file mode 100644
+index 0000000..3548dc1
+--- /dev/null
++++ b/migrations/0005_drop_passkeys.sql
+@@ -0,0 +1,2 @@
++-- ログインは Google だけ (2026-12-09)。パスキーの表を消す (中身は前の migration で消してある)
++DROP TABLE passkeys;
+diff --git a/package-lock.json b/package-lock.json
+index 2567025..88dd612 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -6,7 +6,6 @@
+     "": {
+       "name": "kisekae-closet",
+       "dependencies": {
+-        "@simplewebauthn/server": "14.0.3",
+         "react": "19.3.1",
+         "react-dom": "19.3.1",
+         "zod": "4.6.7"
+@@ -1441,12 +1440,6 @@
+         "node": "^20.19.0 || ^22.13.0 || >=24"
+       }
+     },
+-    "node_modules/@hexagon/base64": {
+-      "version": "1.1.28",
+-      "resolved": "https://registry.npmjs.org/@hexagon/base64/-/base64-1.1.28.tgz",
+-      "integrity": "sha512-lhqDEAvWixy3bZ+UOYbPwUbBkwBq5C1LAJ/xPC8Oi+lL54oyakv/npbA0aU2hgCsx/1NUd4IBvV03+aUBWxerw==",
+-      "license": "MIT"
+-    },
+     "node_modules/@humanfs/core": {
+       "version": "0.19.2",
+       "resolved": "https://registry.npmjs.org/@humanfs/core/-/core-0.19.2.tgz",
+@@ -2513,12 +2506,6 @@
+       "dev": true,
+       "license": "MIT"
+     },
+-    "node_modules/@levischuck/tiny-cbor": {
+-      "version": "0.2.11",
+-      "resolved": "https://registry.npmjs.org/@levischuck/tiny-cbor/-/tiny-cbor-0.2.11.tgz",
+-      "integrity": "sha512-llBRm4dT4Z89aRsm6u2oEZ8tfwL/2l6BwpZ7JcyieouniDECM5AqNgr/y08zalEIvW3RSK4upYyybDcmjXqAow==",
+-      "license": "MIT"
+-    },
+     "node_modules/@oxc-project/types": {
+       "version": "0.156.0",
+       "resolved": "https://registry.npmjs.org/@oxc-project/types/-/types-0.156.0.tgz",
+@@ -2529,239 +2516,6 @@
+         "url": "https://github.com/sponsors/oxc-project"
+       }
+     },
+-    "node_modules/@peculiar/asn1-android": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-android/-/asn1-android-2.11.1.tgz",
+-      "integrity": "sha512-AuUBRDNdWrgtnuJGXARa0Xdtq6OAD8GqezDQz6Qka7kyynMo9fzkcrtpBEHuX984uEB570BrhMZfJfkUDfpQfw==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-asym-key": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-asym-key/-/asn1-asym-key-2.11.1.tgz",
+-      "integrity": "sha512-YtXR0FbDtjHuNGvWXD4HFE7th5xYwG67O+ApDH/FZsjj5MOrWHzDvqwZ1vm6uFUJtMAkUDcF6VMPGOJ5gnLyUA==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-pkcs8": "^2.11.1",
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-cms": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-cms/-/asn1-cms-2.11.1.tgz",
+-      "integrity": "sha512-Bk+oatE62dW0Tzzpfk6vdQxfGGEfvuGdWgmijnKjcv7HqZCJISs85z4zw2uDArrk+R1Oel1wts/BBl7HHrtAcA==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "@peculiar/asn1-x509-attr": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-csr": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-csr/-/asn1-csr-2.11.1.tgz",
+-      "integrity": "sha512-KVfbXaKng8886/tOPG55t5K1XkTkGbR4amjIJzytXWobFU5nZgw/sKnSpa1hxP17nUSsrOF/7Mt9WUYeyLsi6Q==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-ecc": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-ecc/-/asn1-ecc-2.11.1.tgz",
+-      "integrity": "sha512-7MSNji77fQa/oN3WAfwagMy8EoJFg50sW4hZ1dtr0zU1BSugit0I2DGpIdPhvkNplopQhz5bogxpn1077eaamA==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-pfx": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-pfx/-/asn1-pfx-2.11.1.tgz",
+-      "integrity": "sha512-2SN2z8qkc2hk/GgTYA8RN54wtsCDZShg9gI2Mq1vLhdj1adcv5fhTbiEmExZUaAMqlizxiEpULQDfHM5iYtn1g==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-cms": "^2.11.1",
+-        "@peculiar/asn1-pkcs8": "^2.11.1",
+-        "@peculiar/asn1-rsa": "^2.11.1",
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-pkcs8": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-pkcs8/-/asn1-pkcs8-2.11.1.tgz",
+-      "integrity": "sha512-HqsSrnpQghRp9SM9QSmR6fa4z/BNktnKq7928+oq4qF0VAnuHZ4cyePKvcxh9fP4taBCP/WHNItlVNsYaQm2qw==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-pkcs9": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-pkcs9/-/asn1-pkcs9-2.11.1.tgz",
+-      "integrity": "sha512-OHFkTg8D2zYafILqFE4KPbqX8srpvd3diGDc2h2cduumawc765mOHGcuFMGvLWlL2bbCMWMmMSCtlXptsOuiPA==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-cms": "^2.11.1",
+-        "@peculiar/asn1-pfx": "^2.11.1",
+-        "@peculiar/asn1-pkcs8": "^2.11.1",
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "@peculiar/asn1-x509-attr": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-rsa": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-rsa/-/asn1-rsa-2.11.1.tgz",
+-      "integrity": "sha512-6KwKGjulF489CpidZqkogNgLj6oGzgC4BL2FClM8PuJQ4t5NqT4q4a6A4vrSxBIBhMnL8hGYkLOpbVw0Vq38Tw==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-schema": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-schema/-/asn1-schema-2.11.1.tgz",
+-      "integrity": "sha512-jaU9OaCcbZUdyXx9hMETZB9xoNmxTGjOGFqd3cOwKFkpKnyKd9WxF3uqj4PvX4cyOMP9bSdHg5YyML2qtx/d/g==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/utils": "^2.0.2",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-x509": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-x509/-/asn1-x509-2.11.1.tgz",
+-      "integrity": "sha512-SXU4/X6B3FquqQAN6ARI0bFDUV7+L1WlvPEPMKzEMkstd2D7UyM0r93fv241+OjdhqAKYGx5MvV3gzZMAp0APA==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/utils": "^2.0.2",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-x509-attr": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-x509-attr/-/asn1-x509-attr-2.11.1.tgz",
+-      "integrity": "sha512-n7RKFrbTzt8pGBlZ90kmKEn1qsLTTyw7lrvHMK0xsA42kQugPk/GXYpNbEcl7DkkdVsU/one5UX7KQPfxLj8vQ==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-x509-post-quantum": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-x509-post-quantum/-/asn1-x509-post-quantum-2.11.1.tgz",
+-      "integrity": "sha512-yD/pxCQ97nzwF7MGAW4kRd1WVLiMPhD39HxOnAr38DfGFwbpVhPnMbq+r6WX0XUrxn4w8ulsTdUafwVl46igLA==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-asym-key": "^2.11.1",
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/utils": {
+-      "version": "2.0.3",
+-      "resolved": "https://registry.npmjs.org/@peculiar/utils/-/utils-2.0.3.tgz",
+-      "integrity": "sha512-+oL3HPFRIZ1St2K50lWCXiioIgSoxzz7R1J3uF6neO2yl1sgmpgY6XXJH4BdpoDkMWznQTeYF6oWNDZLCdQ4eQ==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "tslib": "^2.8.1"
+-      }
+-    },
+-    "node_modules/@peculiar/x509": {
+-      "version": "2.2.0",
+-      "resolved": "https://registry.npmjs.org/@peculiar/x509/-/x509-2.2.0.tgz",
+-      "integrity": "sha512-adpW58ySPQMOUPv8pTKT3RIyCFqfUFt8X05ukPdtkQToXDVr8dMtxuenik1yx8tNFTbpApWsM/Hi5SzlIx48+Q==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-cms": "^2.11.0",
+-        "@peculiar/asn1-csr": "^2.11.0",
+-        "@peculiar/asn1-ecc": "^2.11.0",
+-        "@peculiar/asn1-pkcs9": "^2.11.0",
+-        "@peculiar/asn1-rsa": "^2.11.0",
+-        "@peculiar/asn1-schema": "^2.11.0",
+-        "@peculiar/asn1-x509": "^2.11.0",
+-        "@peculiar/asn1-x509-post-quantum": "^2.11.0",
+-        "pvtsutils": "^1.3.6",
+-        "tslib": "^2.8.1",
+-        "tsyringe": "^4.10.0"
+-      },
+-      "engines": {
+-        "node": ">=20.0.0"
+-      }
+-    },
+     "node_modules/@playwright/test": {
+       "version": "1.65.0",
+       "resolved": "https://registry.npmjs.org/@playwright/test/-/test-1.65.0.tgz",
+@@ -3094,27 +2848,6 @@
+       "dev": true,
+       "license": "MIT"
+     },
+-    "node_modules/@simplewebauthn/server": {
+-      "version": "14.0.3",
+-      "resolved": "https://registry.npmjs.org/@simplewebauthn/server/-/server-14.0.3.tgz",
+-      "integrity": "sha512-D39/0fiDiYmGV+nraY9s63D1Ho2AX/waMLy22/9gUadTUuvbAnstfb4bpbHYbwZuV5ZLDYN1SmzDKuiHzKAA4Q==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@hexagon/base64": "^1.1.27",
+-        "@levischuck/tiny-cbor": "^0.2.2",
+-        "@peculiar/asn1-android": "^2.6.0",
+-        "@peculiar/asn1-ecc": "^2.6.1",
+-        "@peculiar/asn1-rsa": "^2.6.1",
+-        "@peculiar/asn1-schema": "^2.6.0",
+-        "@peculiar/asn1-x509": "^2.6.1",
+-        "@peculiar/asn1-x509-post-quantum": "^2.9.4",
+-        "@peculiar/x509": "^2.1.0",
+-        "reflect-metadata": "^0.2.2"
+-      },
+-      "engines": {
+-        "node": ">=20.0.0"
+-      }
+-    },
+     "node_modules/@sindresorhus/is": {
+       "version": "7.2.0",
+       "resolved": "https://registry.npmjs.org/@sindresorhus/is/-/is-7.2.0.tgz",
+@@ -4472,20 +4205,6 @@
+         "node": ">= 14"
+       }
+     },
+-    "node_modules/asn1js": {
+-      "version": "3.1.0",
+-      "resolved": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz",
+-      "integrity": "sha512-HWYi1THkOqguCiO+vwj09ZkQFD2kKEsejYHAYCtX0D80WVdoDnvRc9IukXX/jeb0T9NRWJnRtqwdbHltnFjwXA==",
+-      "license": "BSD-3-Clause",
+-      "dependencies": {
+-        "pvtsutils": "^1.3.6",
+-        "pvutils": "^1.2.0",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=12.0.0"
+-      }
+-    },
+     "node_modules/assertion-error": {
+       "version": "2.0.1",
+       "resolved": "https://registry.npmjs.org/assertion-error/-/assertion-error-2.0.1.tgz",
+@@ -6606,24 +6325,6 @@
+       ],
+       "license": "MIT"
+     },
+-    "node_modules/pvtsutils": {
+-      "version": "1.3.6",
+-      "resolved": "https://registry.npmjs.org/pvtsutils/-/pvtsutils-1.3.6.tgz",
+-      "integrity": "sha512-PLgQXQ6H2FWCaeRak8vvk1GW462lMxB5s3Jm673N82zI4vqtVUPuZdffdZbPDFRoU8kAhItWFtPCWiPpp4/EDg==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "tslib": "^2.8.1"
+-      }
+-    },
+-    "node_modules/pvutils": {
+-      "version": "1.2.0",
+-      "resolved": "https://registry.npmjs.org/pvutils/-/pvutils-1.2.0.tgz",
+-      "integrity": "sha512-BbubeCEyTuQjVMakvJQ/Sxbc93F2pwmbsxONT/ZRrwU7Ua38d8unYTwXpTVLAKJ4BDuH9IGztCjQcd/N/39Dvg==",
+-      "license": "MIT",
+-      "engines": {
+-        "node": ">=16.0.0"
+-      }
+-    },
+     "node_modules/qified": {
+       "version": "0.10.1",
+       "resolved": "https://registry.npmjs.org/qified/-/qified-0.10.1.tgz",
+@@ -6682,12 +6383,6 @@
+         "react": "^19.3.1"
+       }
+     },
+-    "node_modules/reflect-metadata": {
+-      "version": "0.2.2",
+-      "resolved": "https://registry.npmjs.org/reflect-metadata/-/reflect-metadata-0.2.2.tgz",
+-      "integrity": "sha512-urBwgfrvVP/eAyXx4hluJivBKzuEbSQs9rKWCrCkbSxNv8mxPcUZKeuoF3Uy4mJl3Lwprp6yy5/39VWigZ4K6Q==",
+-      "license": "Apache-2.0"
+-    },
+     "node_modules/require-from-string": {
+       "version": "2.0.2",
+       "resolved": "https://registry.npmjs.org/require-from-string/-/require-from-string-2.0.2.tgz",
+@@ -7067,24 +6762,7 @@
+       "version": "2.9.1",
+       "resolved": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz",
+       "integrity": "sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==",
+-      "license": "0BSD"
+-    },
+-    "node_modules/tsyringe": {
+-      "version": "4.10.0",
+-      "resolved": "https://registry.npmjs.org/tsyringe/-/tsyringe-4.10.0.tgz",
+-      "integrity": "sha512-axr3IdNuVIxnaK5XGEUFTu3YmAQ6lllgrvqfEoR16g/HGnYY/6We4oWENtAnzK6/LpJ2ur9PAb80RBt7/U4ugw==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "tslib": "^1.9.3"
+-      },
+-      "engines": {
+-        "node": ">= 6.0.0"
+-      }
+-    },
+-    "node_modules/tsyringe/node_modules/tslib": {
+-      "version": "1.14.1",
+-      "resolved": "https://registry.npmjs.org/tslib/-/tslib-1.14.1.tgz",
+-      "integrity": "sha512-Xni35NKzjgMrwevysHTCArtLDpPvye8zV/0E4EyYn43P7/7qvQwPh9BGkHewbMulVntbigmcT7rdX3BNo9wRJg==",
++      "dev": true,
+       "license": "0BSD"
+     },
+     "node_modules/tunnel": {
+diff --git a/package.json b/package.json
+index 7bf4735..18e3f0b 100644
+--- a/package.json
++++ b/package.json
+@@ -21,7 +21,6 @@
+     "bundle": "npm run build && sh scripts/limit.sh 2G 2 wrangler deploy --dry-run --outdir bundle && mv bundle/index.js bundle/worker.js"
+   },
+   "dependencies": {
+-    "@simplewebauthn/server": "14.0.3",
+     "react": "19.3.1",
+     "react-dom": "19.3.1",
+     "zod": "4.6.7"
+diff --git a/src/worker/auth.ts b/src/worker/auth.ts
+deleted file mode 100644
+index e728fda..0000000
+--- a/src/worker/auth.ts
++++ /dev/null
+@@ -1,105 +0,0 @@
+-// ログインはパスキーだけ。守りの部分 (wakuwaku guard で書き換え禁止)。
+-// - パスワード・メール・名前を受け取らない・持たない。サーバーに置くのはランダムな利用者 ID・パスキーの ID・公開鍵・回数・つなぎ方
+-// - 表示名 (端末のパスキーの一覧に出る名前) は options に入れるだけで、保存しない
+-// - 問題 (challenge) は D1 に 5 分だけ置き、1 回使ったら消す
+-import {
+-  generateAuthenticationOptions,
+-  generateRegistrationOptions,
+-  verifyAuthenticationResponse,
+-  verifyRegistrationResponse,
+-  type AuthenticationResponseJSON,
+-  type RegistrationResponseJSON,
+-} from "@simplewebauthn/server";
+-import type { Store } from "./db";
+-import { randomId } from "./session";
+-
+-export const CHALLENGE_TTL_MS = 300_000; // 5 分
+-export const RP_NAME = "kisekae-closet";
+-
+-/** origin (https://example.workers.dev) から、パスキーの持ち主の名前 (rp ID = ホスト名) を決める。 */
+-export function rpId(origin: string): string {
+-  return new URL(origin).hostname;
+-}
+-
+-export async function registerOptions(store: Store, origin: string, displayName: string, now: number) {
+-  const userId = randomId(16);
+-  const options = await generateRegistrationOptions({
+-    rpName: RP_NAME,
+-    rpID: rpId(origin),
+-    userName: displayName,
+-    userID: new TextEncoder().encode(userId),
+-    attestationType: "none",
+-    authenticatorSelection: { residentKey: "required", userVerification: "preferred" },
+-  });
+-  const challengeId = randomId(16);
+-  await store.putChallenge(challengeId, options.challenge, "register", userId, now + CHALLENGE_TTL_MS);
+-  return { challengeId, options };
+-}
+-
+-/** 登録を確かめ、利用者とパスキーを作る。成り立たなければ null。 */
+-export async function registerVerify(
+-  store: Store,
+-  origin: string,
+-  challengeId: string,
+-  response: RegistrationResponseJSON,
+-  now: number,
+-): Promise<string | null> {
+-  const c = await store.takeChallenge(challengeId, "register", now);
+-  if (c === null || c.pendingUser === null) return null;
+-  const opts = {
+-    response,
+-    expectedChallenge: c.challenge,
+-    expectedOrigin: origin,
+-    expectedRPID: rpId(origin),
+-    requireUserVerification: false,
+-  };
+-  // 形の壊れた応答は例外になる。確かめられないのと同じに扱う
+-  const v = await verifyRegistrationResponse(opts).catch(() => null);
+-  if (v === null || !v.verified) return null;
+-  const cred = v.registrationInfo.credential;
+-  await store.createUserWithPasskey(
+-    c.pendingUser,
+-    cred.id,
+-    { publicKey: cred.publicKey, counter: cred.counter, transports: cred.transports ?? [] },
+-    now,
+-  );
+-  return c.pendingUser;
+-}
+-
+-export async function loginOptions(store: Store, origin: string, now: number) {
+-  const options = await generateAuthenticationOptions({ rpID: rpId(origin), userVerification: "preferred" });
+-  const challengeId = randomId(16);
+-  await store.putChallenge(challengeId, options.challenge, "login", null, now + CHALLENGE_TTL_MS);
+-  return { challengeId, options };
+-}
+-
+-/** ログインを確かめる。成り立てば利用者 ID、だめなら null。 */
+-export async function loginVerify(
+-  store: Store,
+-  origin: string,
+-  challengeId: string,
+-  response: AuthenticationResponseJSON,
+-  now: number,
+-): Promise<string | null> {
+-  const c = await store.takeChallenge(challengeId, "login", now);
+-  if (c === null) return null;
+-  const key = await store.findPasskey(response.id);
+-  if (key === null) return null;
+-  const opts = {
+-    response,
+-    expectedChallenge: c.challenge,
+-    expectedOrigin: origin,
+-    expectedRPID: rpId(origin),
+-    credential: {
+-      id: response.id,
+-      publicKey: key.publicKey,
+-      counter: key.counter,
+-      transports: key.transports,
+-    },
+-    requireUserVerification: false,
+-  };
+-  const v = await verifyAuthenticationResponse(opts).catch(() => null);
+-  if (v === null || !v.verified) return null;
+-  await store.updateCounter(key.userId, response.id, v.authenticationInfo.newCounter);
+-  return key.userId;
+-}
+diff --git a/src/worker/db.ts b/src/worker/db.ts
+index 2fc358a..bac5bef 100644
+--- a/src/worker/db.ts
++++ b/src/worker/db.ts
+@@ -9,13 +9,6 @@ export interface DbEnv {
+ /** 1 人が持てる量の上限 (無料枠と、壊れたクライアントからサーバーを守る)。 */
+ export const LIMITS = { clothes: 500, outfits: 5000, itemsPerOutfit: 12 } as const;
+ 
+-export interface Passkey {
+-  userId: string;
+-  publicKey: Uint8Array<ArrayBuffer>;
+-  counter: number;
+-  transports: string[];
+-}
+-
+ export interface Challenge {
+   challenge: string;
+   pendingUser: string | null;
+@@ -169,46 +162,6 @@ export class Store {
+     return r.meta.changes > 0;
+   }
+ 
+-  // ---- パスキー: もう使わない (ログインは Google だけ)。src/worker/auth.ts (守りの部分、人だけが消せる) が
+-  // まだ呼ぶので残している。auth.ts を消すときに、この 3 つと Passkey の型も消す ----
+-
+-  async createUserWithPasskey(
+-    userId: string,
+-    credentialId: string,
+-    key: Omit<Passkey, "userId">,
+-    now: number,
+-  ) {
+-    await this.#db.batch([
+-      this.#db.prepare("INSERT INTO users (id, created_at) VALUES (?, ?)").bind(userId, now),
+-      this.#db
+-        .prepare(
+-          "INSERT INTO passkeys (credential_id, user_id, public_key, counter, transports, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+-        )
+-        .bind(credentialId, userId, key.publicKey, key.counter, JSON.stringify(key.transports), now),
+-    ]);
+-  }
+-
+-  async findPasskey(credentialId: string): Promise<Passkey | null> {
+-    const row = await this.#db
+-      .prepare("SELECT user_id, public_key, counter, transports FROM passkeys WHERE credential_id = ?")
+-      .bind(credentialId)
+-      .first<{ user_id: string; public_key: unknown; counter: number; transports: string }>();
+-    if (row === null) return null;
+-    return {
+-      userId: row.user_id,
+-      publicKey: toBytes(row.public_key),
+-      counter: row.counter,
+-      transports: JSON.parse(row.transports) as string[],
+-    };
+-  }
+-
+-  async updateCounter(userId: string, credentialId: string, counter: number) {
+-    await this.#db
+-      .prepare("UPDATE passkeys SET counter = ? WHERE credential_id = ? AND user_id = ?")
+-      .bind(counter, credentialId, userId)
+-      .run();
+-  }
+-
+   async putLogin(userId: string, sidHash: string, expiresAt: number, now: number) {
+     await this.#db
+       .prepare("INSERT INTO logins (sid_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)")
+@@ -237,7 +190,7 @@ export class Store {
+   /** アカウントと全データを消す。 */
+   async deleteUser(userId: string) {
+     await this.#db.batch(
+-      ["outfit_items", "outfits", "clothes", "logins", "google_logins", "passkeys"]
++      ["outfit_items", "outfits", "clothes", "logins", "google_logins"]
+         .map((t) => this.#db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).bind(userId))
+         .concat([this.#db.prepare("DELETE FROM users WHERE id = ?").bind(userId)]),
+     );
+diff --git a/tests/unit/auth.test.ts b/tests/unit/auth.test.ts
+deleted file mode 100644
+index 7253220..0000000
+--- a/tests/unit/auth.test.ts
++++ /dev/null
+@@ -1,198 +0,0 @@
+-// パスキーの確かめ (暗号) は @simplewebauthn/server に任せる。ここでは、その前後 (問題・利用者・パスキーの扱い) を確かめる。
+-// 本物の暗号を通す確かめは e2e (Chromium の仮想の認証器) が受け持つ。
+-import { beforeEach, describe, expect, test, vi } from "vitest";
+-
+-const sw = vi.hoisted(() => ({
+-  generateRegistrationOptions: vi.fn(),
+-  generateAuthenticationOptions: vi.fn(),
+-  verifyRegistrationResponse: vi.fn(),
+-  verifyAuthenticationResponse: vi.fn(),
+-}));
+-vi.mock("@simplewebauthn/server", () => sw);
+-
+-import {
+-  CHALLENGE_TTL_MS,
+-  loginOptions,
+-  loginVerify,
+-  registerOptions,
+-  registerVerify,
+-  RP_NAME,
+-  rpId,
+-} from "../../src/worker/auth";
+-import { Store } from "../../src/worker/db";
+-import { fakeEnv } from "./fake-d1";
+-
+-const NOW = 1_800_000_000_000;
+-const ORIGIN = "https://closet.example.workers.dev";
+-const reg = { id: "cred-1" } as never;
+-
+-let store: Store;
+-let d1: ReturnType<typeof fakeEnv>["d1"];
+-beforeEach(() => {
+-  vi.resetAllMocks();
+-  const f = fakeEnv();
+-  d1 = f.d1;
+-  store = new Store(f.env);
+-  sw.generateRegistrationOptions.mockResolvedValue({ challenge: "reg-chal" });
+-  sw.generateAuthenticationOptions.mockResolvedValue({ challenge: "login-chal" });
+-});
+-
+-test("問題は 5 分、rp の名前はアプリの名前", () => {
+-  expect(CHALLENGE_TTL_MS).toBe(300_000);
+-  expect(RP_NAME).toBe("kisekae-closet");
+-});
+-
+-test("rp ID は origin のホスト名", () => {
+-  expect(rpId(ORIGIN)).toBe("closet.example.workers.dev");
+-  expect(rpId("http://localhost:8787")).toBe("localhost");
+-});
+-
+-describe("登録", () => {
+-  test("options: 表示名は options に入れるだけで、問題と仮の利用者 ID を 5 分置く", async () => {
+-    const r = await registerOptions(store, ORIGIN, "わたし", NOW);
+-    const arg = sw.generateRegistrationOptions.mock.calls[0]?.[0];
+-    expect(arg).toMatchObject({
+-      rpName: RP_NAME,
+-      rpID: "closet.example.workers.dev",
+-      userName: "わたし",
+-      attestationType: "none",
+-      authenticatorSelection: { residentKey: "required", userVerification: "preferred" },
+-    });
+-    const rows = d1.rows("SELECT * FROM challenges") as {
+-      id: string;
+-      challenge: string;
+-      purpose: string;
+-      pending_user: string;
+-      expires_at: number;
+-    }[];
+-    expect(rows).toHaveLength(1);
+-    expect(rows[0]).toMatchObject({
+-      id: r.challengeId,
+-      challenge: "reg-chal",
+-      purpose: "register",
+-      expires_at: NOW + CHALLENGE_TTL_MS,
+-    });
+-    expect(new TextDecoder().decode(arg.userID)).toBe(rows[0]?.pending_user);
+-    expect(rows[0]?.pending_user).toMatch(/^[A-Za-z0-9_-]{22}$/);
+-    expect(JSON.stringify(d1.rows("SELECT * FROM users"))).not.toContain("わたし");
+-    expect(r.options).toEqual({ challenge: "reg-chal" });
+-  });
+-
+-  test("verify: 確かめられたら利用者とパスキーを作り、利用者 ID を返す", async () => {
+-    const { challengeId } = await registerOptions(store, ORIGIN, "x", NOW);
+-    sw.verifyRegistrationResponse.mockResolvedValue({
+-      verified: true,
+-      registrationInfo: {
+-        credential: { id: "cred-1", publicKey: new Uint8Array([7]), counter: 3, transports: ["hybrid"] },
+-      },
+-    });
+-    const user = await registerVerify(store, ORIGIN, challengeId, reg, NOW + 1);
+-    expect(sw.verifyRegistrationResponse.mock.calls[0]?.[0]).toEqual({
+-      response: reg,
+-      expectedChallenge: "reg-chal",
+-      expectedOrigin: ORIGIN,
+-      expectedRPID: "closet.example.workers.dev",
+-      requireUserVerification: false,
+-    });
+-    expect(user).toMatch(/^[A-Za-z0-9_-]{22}$/);
+-    expect(await store.findPasskey("cred-1")).toEqual({
+-      userId: user,
+-      publicKey: new Uint8Array([7]),
+-      counter: 3,
+-      transports: ["hybrid"],
+-    });
+-    // 問題は 1 回だけ
+-    expect(await registerVerify(store, ORIGIN, challengeId, reg, NOW + 1)).toBeNull();
+-  });
+-
+-  test("verify: つなぎ方が分からなければ空", async () => {
+-    const { challengeId } = await registerOptions(store, ORIGIN, "x", NOW);
+-    sw.verifyRegistrationResponse.mockResolvedValue({
+-      verified: true,
+-      registrationInfo: { credential: { id: "cred-2", publicKey: new Uint8Array([7]), counter: 0 } },
+-    });
+-    await registerVerify(store, ORIGIN, challengeId, reg, NOW);
+-    expect((await store.findPasskey("cred-2"))?.transports).toEqual([]);
+-  });
+-
+-  test("verify: 問題がない・期限切れ・ログインの問題・確かめられない・例外なら null で、何も作らない", async () => {
+-    expect(await registerVerify(store, ORIGIN, "none", reg, NOW)).toBeNull();
+-    const a = await registerOptions(store, ORIGIN, "x", NOW);
+-    expect(await registerVerify(store, ORIGIN, a.challengeId, reg, NOW + CHALLENGE_TTL_MS)).toBeNull();
+-    const l = await loginOptions(store, ORIGIN, NOW);
+-    expect(await registerVerify(store, ORIGIN, l.challengeId, reg, NOW)).toBeNull();
+-    const b = await registerOptions(store, ORIGIN, "x", NOW);
+-    sw.verifyRegistrationResponse.mockResolvedValue({ verified: false });
+-    expect(await registerVerify(store, ORIGIN, b.challengeId, reg, NOW)).toBeNull();
+-    const c = await registerOptions(store, ORIGIN, "x", NOW);
+-    sw.verifyRegistrationResponse.mockRejectedValue(new Error("bad"));
+-    expect(await registerVerify(store, ORIGIN, c.challengeId, reg, NOW)).toBeNull();
+-    expect(d1.rows("SELECT * FROM users")).toHaveLength(0);
+-  });
+-
+-  test("verify: 仮の利用者のない問題 (壊れた行) なら null", async () => {
+-    await store.putChallenge("odd", "c", "register", null, NOW + 10);
+-    expect(await registerVerify(store, ORIGIN, "odd", reg, NOW)).toBeNull();
+-    expect(sw.verifyRegistrationResponse).not.toHaveBeenCalled();
+-  });
+-});
+-
+-describe("ログイン", () => {
+-  async function withUser() {
+-    await store.createUserWithPasskey(
+-      "u1",
+-      "cred-1",
+-      { publicKey: new Uint8Array([5]), counter: 2, transports: ["internal"] },
+-      NOW,
+-    );
+-  }
+-
+-  test("options: 利用者を決めない (端末のパスキーから選ぶ) 問題を 5 分置く", async () => {
+-    const r = await loginOptions(store, ORIGIN, NOW);
+-    expect(sw.generateAuthenticationOptions).toHaveBeenCalledWith({
+-      rpID: "closet.example.workers.dev",
+-      userVerification: "preferred",
+-    });
+-    expect(
+-      d1.rows("SELECT purpose, pending_user, expires_at FROM challenges WHERE id = ?", r.challengeId),
+-    ).toEqual([{ purpose: "login", pending_user: null, expires_at: NOW + CHALLENGE_TTL_MS }]);
+-  });
+-
+-  test("verify: 確かめられたら回数を進め、利用者 ID を返す", async () => {
+-    await withUser();
+-    const { challengeId } = await loginOptions(store, ORIGIN, NOW);
+-    sw.verifyAuthenticationResponse.mockResolvedValue({
+-      verified: true,
+-      authenticationInfo: { newCounter: 3 },
+-    });
+-    expect(await loginVerify(store, ORIGIN, challengeId, reg, NOW)).toBe("u1");
+-    expect(sw.verifyAuthenticationResponse.mock.calls[0]?.[0]).toEqual({
+-      response: reg,
+-      expectedChallenge: "login-chal",
+-      expectedOrigin: ORIGIN,
+-      expectedRPID: "closet.example.workers.dev",
+-      credential: { id: "cred-1", publicKey: new Uint8Array([5]), counter: 2, transports: ["internal"] },
+-      requireUserVerification: false,
+-    });
+-    expect((await store.findPasskey("cred-1"))?.counter).toBe(3);
+-  });
+-
+-  test("verify: 問題がない・知らないパスキー・確かめられない・例外なら null で、回数は変わらない", async () => {
+-    await withUser();
+-    expect(await loginVerify(store, ORIGIN, "none", reg, NOW)).toBeNull();
+-    const a = await loginOptions(store, ORIGIN, NOW);
+-    expect(await loginVerify(store, ORIGIN, a.challengeId, { id: "other" } as never, NOW)).toBeNull();
+-    const b = await loginOptions(store, ORIGIN, NOW);
+-    sw.verifyAuthenticationResponse.mockResolvedValue({
+-      verified: false,
+-      authenticationInfo: { newCounter: 9 },
+-    });
+-    expect(await loginVerify(store, ORIGIN, b.challengeId, reg, NOW)).toBeNull();
+-    const c = await loginOptions(store, ORIGIN, NOW);
+-    sw.verifyAuthenticationResponse.mockRejectedValue(new Error("bad"));
+-    expect(await loginVerify(store, ORIGIN, c.challengeId, reg, NOW)).toBeNull();
+-    const r = await registerOptions(store, ORIGIN, "x", NOW);
+-    expect(await loginVerify(store, ORIGIN, r.challengeId, reg, NOW)).toBeNull(); // 登録の問題は使えない
+-    expect((await store.findPasskey("cred-1"))?.counter).toBe(2);
+-  });
+-});
+diff --git a/tests/unit/db.test.ts b/tests/unit/db.test.ts
+index 8242fac..ce449e9 100644
+--- a/tests/unit/db.test.ts
++++ b/tests/unit/db.test.ts
+@@ -5,7 +5,6 @@ import { fakeEnv } from "./fake-d1";
+ import { runs } from "./fc";
+ 
+ const NOW = 1_800_000_000_000;
+-const KEY = { publicKey: new Uint8Array([1, 2, 3]), counter: 0, transports: ["internal"] };
+ 
+ async function setup(...users: string[]) {
+   return setupWith(true, ...users);
+@@ -14,7 +13,7 @@ async function setup(...users: string[]) {
+ async function setupWith(foreignKeys: boolean, ...users: string[]) {
+   const { d1, env } = fakeEnv(foreignKeys);
+   const s = new Store(env);
+-  for (const u of users) await s.createUserWithPasskey(u, `cred-${u}`, KEY, NOW);
++  for (const u of users) await s.createUserWithGoogle(u, `subject-${u}`, NOW);
+   return { d1, s };
+ }
+ 
+@@ -72,21 +71,13 @@ describe("ログインの問題 (challenge)", () => {
+   });
+ });
+ 
+-describe("パスキー", () => {
+-  test("ID から持ち主・公開鍵・回数・つなぎ方を引き、回数は持ち主のものだけ変わる", async () => {
++describe("Google", () => {
++  test("指紋から持ち主を引く。知らない指紋は null。つなげるのは、まだ Google のない人に 1 つだけ", async () => {
+     const { s } = await setup("a", "b");
+-    const k = await s.findPasskey("cred-a");
+-    expect(k).toEqual({
+-      userId: "a",
+-      publicKey: new Uint8Array([1, 2, 3]),
+-      counter: 0,
+-      transports: ["internal"],
+-    });
+-    await s.updateCounter("b", "cred-a", 9); // 持ち主でなければ変わらない
+-    expect((await s.findPasskey("cred-a"))?.counter).toBe(0);
+-    await s.updateCounter("a", "cred-a", 9);
+-    expect((await s.findPasskey("cred-a"))?.counter).toBe(9);
+-    expect(await s.findPasskey("nope")).toBeNull();
++    expect(await s.findGoogleUser("subject-a")).toBe("a");
++    expect(await s.findGoogleUser("nope")).toBeNull();
++    expect(await s.linkGoogle("a", "subject-a2", NOW)).toBe(false);
++    expect(await s.linkGoogle("ghost", "subject-g", NOW)).toBe(false);
+   });
+ });
+ 
+@@ -262,7 +253,7 @@ describe("服とコーデ", () => {
+       await s.putLogin(u, `h${u}`, NOW + 1, NOW);
+     }
+     await s.deleteUser("a");
+-    for (const t of ["users", "passkeys", "logins", "clothes", "outfits", "outfit_items"]) {
++    for (const t of ["users", "logins", "clothes", "outfits", "outfit_items"]) {
+       const col = t === "users" ? "id" : "user_id";
+       expect(d1.rows(`SELECT * FROM ${t} WHERE ${col} = 'a'`)).toHaveLength(0);
+       expect(d1.rows(`SELECT * FROM ${t} WHERE ${col} = 'b'`)).toHaveLength(1);
+diff --git a/tests/unit/release.test.ts b/tests/unit/release.test.ts
+index 30e193a..2046037 100644
+--- a/tests/unit/release.test.ts
++++ b/tests/unit/release.test.ts
+@@ -6,6 +6,9 @@ import { describe, expect, test } from "vitest";
+ 
+ const MIGRATIONS = readdirSync("migrations").filter((f) => f.endsWith(".sql"));
+ const tablesIn = (sql: string) => [...sql.matchAll(/CREATE TABLE\s+(\w+)/gi)].map((m) => m[1]);
++// 後の migration で DROP TABLE した表は数えない (passkeys、2026-12-09)
++const droppedIn = (sql: string) =>
++  [...sql.matchAll(/DROP TABLE\s+(?:IF EXISTS\s+)?(\w+)/gi)].map((m) => m[1]);
+ const serverTablesInDataMd = () => {
+   const data = readFileSync("DATA.md", "utf8");
+   const section = data.split("## サーバー")[1]?.split("\n## ")[0] ?? "";
+@@ -14,7 +17,9 @@ const serverTablesInDataMd = () => {
+ 
+ describe("DATA.md と migrations", () => {
+   test("AC-5-3: サーバーに置くテーブルは DATA.md の表と同じで、表にないテーブルはない", () => {
+-    const fromSql = MIGRATIONS.flatMap((f) => tablesIn(readFileSync(`migrations/${f}`, "utf8")));
++    const sqls = MIGRATIONS.map((f) => readFileSync(`migrations/${f}`, "utf8"));
++    const dropped = new Set(sqls.flatMap(droppedIn));
++    const fromSql = sqls.flatMap(tablesIn).filter((t) => !dropped.has(t));
+     const fromDoc = serverTablesInDataMd();
+     expect(fromDoc.length).toBeGreaterThan(0);
+     expect([...fromSql].sort()).toEqual([...fromDoc].sort());
+diff --git a/tests/unit/session.test.ts b/tests/unit/session.test.ts
+index 88a5c17..b1e1e91 100644
+--- a/tests/unit/session.test.ts
++++ b/tests/unit/session.test.ts
+@@ -21,12 +21,7 @@ const SID = "A".repeat(43);
+ async function setup() {
+   const { d1, env } = fakeEnv();
+   const s = new Store(env);
+-  await s.createUserWithPasskey(
+-    "u",
+-    "cred",
+-    { publicKey: new Uint8Array([1]), counter: 0, transports: [] },
+-    NOW,
+-  );
++  await s.createUserWithGoogle("u", "subject-u", NOW);
+   return { d1, s };
+ }
+ 
+diff --git a/wk.json b/wk.json
+index b1949a8..72472e5 100644
+--- a/wk.json
++++ b/wk.json
+@@ -69,7 +69,7 @@
+   ],
+   "protected": [
+     "src/worker/security.ts",
+-    "src/worker/auth.ts",
++    "src/worker/google.ts",
+     "src/worker/session.ts",
+     "src/worker/db.ts",
+     "src/worker/photo.ts",

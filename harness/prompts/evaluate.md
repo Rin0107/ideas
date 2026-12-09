@@ -22,7 +22,8 @@ wk status                         # プレビューの URL (CLI はリリース�
   rm -rf .wrangler/state && npm run build && npx wrangler d1 migrations apply DB --local
   sh scripts/limit.sh 2G 2 npx wrangler dev --port 8787 --ip 127.0.0.1 &   # 終わったら必ず止める
   ```
-  プレビューの URL は `http://localhost:8787/` (パスキーは IP では使えないので localhost)。採点が終わったら wrangler dev を止める
+  プレビューの URL は `http://localhost:8787/` (Google の戻り先に合わせて localhost)。採点が終わったら wrangler dev を止める
+  ログインは Google だけ (2026-12-09)。採点のブラウザは本物の Google に入らない。ログインのあとの画面は、kisekae-closet の `tests/e2e/google-login.ts` と同じ形 (e2e のたびに作る鍵・ORIGIN が `http://localhost:` のときだけ効く `GOOGLE_TEST_JWKS`、wrangler dev に `--var GOOGLE_CLIENT_ID:e2e-client --var "GOOGLE_TEST_JWKS:<公開鍵の JSON>"`) で入って見る。それができないアプリは、ログインの前の画面と単体テストで採点し、そう summary に書く
 
 ## 2. 採点を頼む (別の目)
 **Agent ツールで general-purpose のサブエージェントを 1 つ** 起動し、次を渡す。あなたが採点しない。

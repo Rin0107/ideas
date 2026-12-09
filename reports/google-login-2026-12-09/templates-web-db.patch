@@ -1,0 +1,2600 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 1e3e6bf..16ac261 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -4,7 +4,7 @@ wakuwaku factory が作るアプリ (stack: web-db。ログインと D1 を持
+ 
+ ## 一番大事: 重要な情報を持たない (持つものは最小)
+ 
+-- ログインは**パスキーだけ**。パスワード・メールアドレス・名前・住所・電話・IP・User-Agent・位置・支払いを**作らない・受け取らない・残さない**
++- ログインは**Google だけ** (2026-12-09 持ち主の決定。scope は openid だけ、サーバーには sub の SHA-256 の指紋だけ、client secret は持たない)。パスキーや他のログインは作らない。パスワード・メールアドレス・名前・住所・電話・IP・User-Agent・位置・支払いを**作らない・受け取らない・残さない**
+ - サーバー (D1) に何を置くかは `DATA.md` と `migrations/` で決まっている。欄を足すときは、人に頼む (migrations は守りの部分)
+ - **D1 に触れてよいのは `src/worker/db.ts` だけ** (`scripts/db-guard.mjs` が止める)。db.ts の関数は全部 userId で絞る。要る読み書きがなければ、db.ts に関数を足すよう人に頼む
+ - 利用者 ID はセッションから決まる (`src/worker/index.ts`)。クライアントから受け取らない
+@@ -20,13 +20,13 @@ wakuwaku factory が作るアプリ (stack: web-db。ログインと D1 を持
+ 
+ - `src/worker/index.ts` — 入口。Origin の検査・ログイン・セッション・アカウントの削除
+ - `src/worker/api.ts` — ログインした利用者の API。**機能はここに足す** (Store の関数を呼ぶだけ)
+-- 守りの部分: `src/worker/security.ts` `auth.ts` `session.ts` `db.ts` `photo.ts`、`migrations/`
++- 守りの部分: `src/worker/security.ts` `google.ts` `session.ts` `db.ts` `photo.ts`、`migrations/`
+ - 画面: `src/App.tsx` など。決まり (おすすめ・天気) は純粋な関数 (`src/recommend.ts` `src/weather.ts`)
+ 
+ ## 正しさの決まり (docs/TESTING.md)
+ 
+ **v3: 関門は段階に合わせる** (工場の docs/DESIGN-v3.md §5)。
+-- **いつも**: lint・型・AC のテスト・ビルド・守りの検査 (`npm run verify`)・e2e (パスキーの登録とログインを、Chromium の仮想の認証器で)。セキュリティの決まり (上) はいつも全部
++- **いつも**: lint・型・AC のテスト・ビルド・守りの検査 (`npm run verify`)・e2e (ログインの前の画面と守り。Google のログインの中は単体テストでテストの鍵の id_token を使う)。セキュリティの決まり (上) はいつも全部
+ - **認可のテスト**: データに触れる機能を足したら、**別の利用者からは届かない** (読めない・変えられない・消せない) ことを `tests/unit/worker.test.ts` の形でテストする
+ - **出す前**: カバレッジ 100%・ミューテーション 95% (`npm run verify-ship`、CI の fuzz・mutation・formal を手で起動)
+ - **仕様が先**: 誰のデータに届くかは `spec/Access.tla`、おすすめの性質は `spec/recommend.smt2`。cfg の INVARIANT ごとに `"Spec_<名前>: …"` のテスト
+@@ -50,4 +50,4 @@ wakuwaku factory が作るアプリ (stack: web-db。ログインと D1 を持
+ ## 変えてはいけないもの (guard が止める)
+ 
+ `.github/` `.claude/` `scripts/` `wk.json` `wrangler.jsonc` `vitest.config.ts` `stryker.config.json` `spec/README.md`、
+-`src/worker/security.ts` `src/worker/auth.ts` `src/worker/session.ts` `src/worker/db.ts` `src/worker/photo.ts` `migrations/` (wk.json の protected)
++`src/worker/security.ts` `src/worker/google.ts` `src/worker/session.ts` `src/worker/db.ts` `src/worker/photo.ts` `migrations/` (wk.json の protected)
+diff --git a/DATA.md b/DATA.md
+index ccf1d60..d47c320 100644
+--- a/DATA.md
++++ b/DATA.md
+@@ -9,8 +9,8 @@
+ | テーブル       | 何を                                                                                     | なぜ                                                                    |
+ | -------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+ | `users`        | ランダムな利用者 ID・作った時刻                                                          | 服とコーデを誰のものか分けるため。名前もメールも持たない                |
+-| `passkeys`     | パスキーの ID・**公開鍵**・使った回数・つなぎ方 (usb など)                               | ログインのため。秘密鍵は端末から出ない。公開鍵は漏れても誰も困らない    |
+-| `challenges`   | ログインの問題 (ランダム)・用途・期限 (5 分)                                             | パスキーの確かめのため。使ったら消す                                    |
++| `google_logins` | Google のアカウントの番号 (sub) の **SHA-256 の指紋**・利用者 ID・つないだ時刻 | ログインのため (ログインは Google だけ、2026-12-09)。メール・名前・顔の画像・sub そのものは持たない。指紋から Google のアカウントは分からない |
++| `challenges` | Google のログインの state と nonce (ランダム)・用途・期限 (5 分) | 別の画面から持ち込んだ id_token を受けないため。使ったら消す |
+ | `logins`       | セッションの **SHA-256 の指紋**・利用者 ID・期限 (30 日)                                 | ログインを続けるため。Cookie の値そのものは持たない                     |
+ | `clothes`      | 服の写真 (Exif を消したもの、300KB まで)・種類・暖かさ (1〜5)・自分で付けた名前 (40 文字まで) | 着せ替えとおすすめのため                                                |
+ | `outfits`      | 着た日・その日の最高/最低気温・湿度・降水量                                              | 似た天気の日の過去のコーデを出すため。場所は持たない                    |
+diff --git a/README.md b/README.md
+index 87f7233..23ed846 100644
+--- a/README.md
++++ b/README.md
+@@ -13,11 +13,24 @@
+ 
+ ## データについて
+ 
+-ログインはパスキーだけです。パスワードもメールアドレスも名前も持ちません。
+-サーバーに置くのは、ランダムな利用者 ID・パスキーの公開鍵・登録した服 (写真)・コーデと、その日の気温と湿度の数字だけです。
++ログインは Google だけです。パスワードもメールアドレスも名前も持ちません (Google からも受け取りません)。
++サーバーに置くのは、ランダムな利用者 ID・Google のアカウントの番号の指紋 (SHA-256)・登録した服 (写真)・コーデと、その日の気温と湿度の数字だけです。
+ 写真は送る前に端末で縮め、撮った場所などの情報を消します。場所はサーバーに送りません。
+ 「データを書き出す」でいつでも取り出せ、「アカウントと全データを消す」で全部消えます。詳しくは [DATA.md](DATA.md)。
+ 
++## Google のログイン (持ち主が 1 回だけ用意する)
++
++ログインは Google だけです (2026-12-09 持ち主の決定)。Google に頼むのは `openid` だけで、メールアドレス・名前・顔の画像は受け取りません。
++サーバーに置くのは、Google のアカウントの番号 (sub) の SHA-256 の指紋だけです。client secret は使いません (どこにも置きません)。
++
++1. Google Cloud Console の「API とサービス → 認証情報」で「OAuth クライアント ID」を作る (種類: ウェブ アプリケーション)
++2. 「承認済みの JavaScript 生成元」に `https://{{NAME}}.wakuwaku-factory.workers.dev` と `http://localhost:8787`
++3. 「承認済みのリダイレクト URI」に `https://{{NAME}}.wakuwaku-factory.workers.dev/` と `http://localhost:8787/` (最後の `/` まで同じに)
++4. 同意画面 (OAuth 同意画面) は「外部」、スコープは足さない (openid だけ)。公開の状態を「本番」にする (テスト中のままだと、登録したテストユーザーしか入れない)
++5. できたクライアント ID (`….apps.googleusercontent.com`。公開してよい値) を `src/worker/google-client.ts` の `GOOGLE_CLIENT_ID` に書き、いつもの流れで出す
++
++ID が空のあいだは「Google のログインの準備ができていない」と出て、ログインできません。
++
+ ## 開発
+ 
+ ```bash
+@@ -25,7 +38,7 @@ npm ci
+ npm run db:local # 手元の D1 (SQLite) に migrations を流す
+ npm run dev      # 画面だけ (vite)。API ごと動かすなら npm run build && npx wrangler dev
+ npm run verify   # lint・型・テスト・ビルド・守りの検査
+-npm run e2e      # ブラウザでの検査 (wrangler dev と手元の D1、仮想の認証器でパスキー)
++npm run e2e      # ブラウザでの検査 (wrangler dev と手元の D1。ログインの後の画面は単体テストで見る)
+ npm run bundle   # 配る形 (dist/ と bundle/worker.js)。wk deploy が使う
+ ```
+ 
+diff --git a/docs/architecture.md b/docs/architecture.md
+index 1fdd438..9fba790 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -3,55 +3,60 @@
+ 持ち主: **engineer**。設計を変えたら、同じ PR でここを書き直す。
+ 
+ ## ドメインの言葉
++
+ - **服** (clothing): 写真・種類 (top / bottom / outer / dress / shoes / accessory)・暖かさ (1〜5)・名前
+ - **コーデ** (outfit): ある日に着た服の組と、その日の最高/最低気温・湿度・降水量
+ - **おすすめ**: 今日の天気から要る暖かさの合計を決め、手持ちの服から一番近い組を選ぶ (`src/recommend.ts`)
+ - **似た日**: 平均気温 ±2℃・湿度 ±15% の過去のコーデ
+ 
+ ## 層と依存の向き
++
+ - Worker (`src/worker/`)
+   - `index.ts` — 入口。`/api/` の外は静的ファイル (`ASSETS`)。`/api/` は Origin の検査 → ログイン → セッションから利用者 ID → `api.ts`
+   - `api.ts` — 利用者の API (機能を足す場所)。`Store` の関数だけを呼ぶ
+   - `db.ts` (守り) — D1 に触れる唯一の場所。全部 userId で絞る。件数の上限 (`LIMITS`)
+-  - `auth.ts` (守り) — パスキーの登録とログイン (@simplewebauthn/server)。問題は D1 に 5 分
++  - `google.ts` — Google のログイン (OpenID Connect の id_token を Google の公開鍵で確かめる。scope は openid だけ。client secret なし)。state と nonce は D1 に 5 分
++  - `google-client.ts` — Google の OAuth クライアント ID (公開してよい値)
+   - `session.ts` (守り) — `__Host-sid` Cookie と、D1 の指紋 (SHA-256)
+   - `photo.ts` (守り) — 写真の検査 (WebP/JPEG・300KB・Exif/XMP/IPTC なし)
+   - `security.ts` (守り) — 守りのヘッダー
+ - 画面 (`src/`)
+   - 決まり (純粋な関数): `recommend.ts`・`weather.ts`・`shrink.ts` の `fitSize`/`encodeSmall`
+-  - 通信: `client.ts` (zod で答えを検査)・`passkey.ts` (@simplewebauthn/browser)
++  - 通信: `client.ts` (zod で答えを検査)・`google.ts` (Google の画面へ移る・戻った id_token をサーバーへ渡す)
+   - 端末の保存: `storage.ts` (選んだ市だけ)
+   - UI: `App.tsx`
+ 
+ ## API
+-| 方法 | 道 | 中身 |
+-| --- | --- | --- |
+-| POST | `/api/auth/register/options` | `{displayName?}` → `{challengeId, options}` |
+-| POST | `/api/auth/register/verify` | `{challengeId, response}` → Cookie |
+-| POST | `/api/auth/login/options` | → `{challengeId, options}` |
+-| POST | `/api/auth/login/verify` | `{challengeId, response}` → Cookie |
+-| POST | `/api/auth/logout` | Cookie を消す |
+-| GET | `/api/me` | `{signedIn: true}` か 401 |
+-| DELETE | `/api/account` | アカウントと全データを消す |
+-| GET/POST | `/api/clothes` | 一覧 (写真なし) / `{kind, warmth, label, photo(base64)}` |
+-| GET | `/api/clothes/:id/photo` | 写真 (本人だけ、no-store) |
+-| PATCH/DELETE | `/api/clothes/:id` | `{kind?, warmth?, label?}` / 消す |
+-| GET/POST | `/api/outfits` | `?limit=` / `{wornOn, itemIds, tempMax, tempMin, humidity, precip}` |
+-| DELETE | `/api/outfits/:id` | 消す |
+-| GET | `/api/export` | 服 (写真つき) とコーデの JSON |
++
++| 方法         | 道                        | 中身                                                                |
++| ------------ | ------------------------- | ------------------------------------------------------------------- |
++| POST         | `/api/auth/google/start`  | → `{url}` (Google の画面。state と nonce は D1 に 5 分)             |
++| POST         | `/api/auth/google/finish` | `{state, idToken}` → Cookie (id_token を Google の公開鍵で確かめる) |
++| POST         | `/api/auth/logout`        | Cookie を消す                                                       |
++| GET          | `/api/me`                 | `{signedIn: true}` か 401                                           |
++| DELETE       | `/api/account`            | アカウントと全データを消す                                          |
++| GET/POST     | `/api/clothes`            | 一覧 (写真なし) / `{kind, warmth, label, photo(base64)}`            |
++| GET          | `/api/clothes/:id/photo`  | 写真 (本人だけ、no-store)                                           |
++| PATCH/DELETE | `/api/clothes/:id`        | `{kind?, warmth?, label?}` / 消す                                   |
++| GET/POST     | `/api/outfits`            | `?limit=` / `{wornOn, itemIds, tempMax, tempMin, humidity, precip}` |
++| DELETE       | `/api/outfits/:id`        | 消す                                                                |
++| GET          | `/api/export`             | 服 (写真つき) とコーデの JSON                                       |
+ 
+ GET 以外は `Origin` が `env.ORIGIN` と同じときだけ。応答は `Cache-Control: private, no-store`。
+ 
+ ## 仕様との対応
++
+ - `spec/Access.tla` の `OwnerOnly` — `tests/unit/db.test.ts`・`worker.test.ts` の `Spec_OwnerOnly`
+ - `spec/Access.tla` の `NoExpiredAccess` — `tests/unit/db.test.ts` の `Spec_NoExpiredAccess`
+ - `spec/recommend.smt2` — `tests/unit/recommend.test.ts` の PBT (寒いほど下がらない)
+ 
+ ## 配り方
++
+ `npm run bundle` が `dist/` (静的) と `bundle/worker.js` (Worker を 1 ファイルに) を作る。
+ `wk deploy` がそれと `migrations/` を deploy ブランチに置き、本番の `wrangler.jsonc` (名前・D1 の database_id・ORIGIN) を作る。
+ Cloudflare で動くのは版固定の wrangler だけ (工場の書いたコードは鍵のある所で動かない)。
+ 
+ ## 決めたこと
++
+ - 2026-11-15 ログインはパスキーだけ (Google 認証は OAuth の secret とメールが付くのでやめた)。持ち主の決定
+ - 2026-11-15 服は写真で登録 (持ち主の指定)。R2 は無料でもカードが要るので、D1 に 1 枚 300KB まで
+diff --git a/docs/design-system.md b/docs/design-system.md
+index bb91ad4..57079fb 100644
+--- a/docs/design-system.md
++++ b/docs/design-system.md
+@@ -3,30 +3,38 @@
+ 持ち主: **designer**。画面はここに書いたものだけで作る。変えるときは、わざと変えて理由を `## 変えたこと` に書く。
+ 
+ ## トークン
++
+ `src/style.css` の `:root` に CSS 変数で置く。部品は生の値 (色・大きさ・余白) を書かず、変数だけを使う。
++
+ - 色: <!-- 地・文字・強調・成功・失敗 (light と dark の両方。コントラストは WCAG AA 以上) -->
+ - 文字: <!-- 書体・大きさの段 (例: 0.875 / 1 / 1.25 / 1.5rem)・行の高さ -->
+ - 余白: <!-- 段 (例: 0.25 / 0.5 / 1 / 2rem) -->
+ - 角・影・動き: <!-- 角の丸み・影・動きの時間 (prefers-reduced-motion では動かさない) -->
+ 
+ ## 部品
++
+ <!-- 部品の一覧 (名前・役目・使う場所)。同じ役目の部品を 2 つ作らない -->
+ 
+ ## 状態
++
+ どの画面にも 4 つの状態を用意する。
++
+ - 空 (まだ何もない): <!-- 何を見せ、次に何をすればよいか -->
+ - 読み込み中: <!-- -->
+ - 失敗: <!-- 何が起きたか・次に何をすればよいか -->
+ - できた: <!-- -->
+ 
+ ## 文言
++
+ - 調子: <!-- 呼びかけ方・語尾 (例: です・ます、短く) -->
+ - 用語: <!-- アプリの中で使う言葉の一覧 (同じものを別の名前で呼ばない) -->
+ 
+ ## アクセシビリティ
++
+ - スマホの幅 (360px) で崩れない・横に流れない
+ - キーボードだけで操作できる (フォーカスが見える・順番が自然)
+ - 文字と背景のコントラストは WCAG AA 以上。色だけで意味を伝えない
+ 
+ ## 変えたこと
++
+ <!-- 日付・何を・なぜ -->
+diff --git a/docs/runbook.md b/docs/runbook.md
+index c686db4..8f12750 100644
+--- a/docs/runbook.md
++++ b/docs/runbook.md
+@@ -3,30 +3,37 @@
+ 持ち主: **sre**。壊れたときに、これだけを読めば戻せるように書く。
+ 
+ ## 動かし方と確かめ方
+-- 手元: `npm ci && npm run verify` (lint・型・テスト・ビルド・守りの検査)、`npm run e2e` (wrangler dev と手元の D1。パスキーは Chromium の仮想の認証器)
++
++- 手元: `npm ci && npm run verify` (lint・型・テスト・ビルド・守りの検査)、`npm run e2e` (wrangler dev と手元の D1。Google のログインの中は単体テスト)
+ - 本番: `wk deploy` (工場がやる)。`npm run bundle` の `dist/` と `bundle/worker.js` と `migrations/` を deploy ブランチに置き、Cloudflare (Workers Builds) が版固定の wrangler で `d1 migrations apply` と `deploy` をする
+ - 鍵はこのマシンにも repo にも置かない。D1 の database_id と ORIGIN は秘密ではない (wk が本番の wrangler.jsonc に書く)
+ 
+ ## 失敗の種類と扱い
+-| 失敗 | 利用者に見えるもの | 確かめ方 |
+-| --- | --- | --- |
+-| セッションの期限切れ・消えた | ログインの前の画面に戻る (401) | `GET /api/me` が 401 |
+-| パスキーを確かめられない | 「パスキーを確かめられない」 | 問題 (5 分) の期限、rp ID (= ORIGIN のホスト名) が合っているか |
+-| 写真が大きい・Exif が残る | 理由を出す (400) | `src/worker/photo.ts` の理由の文 |
+-| 上限 (服 500・コーデ 5000) | 「服は 500 着まで」など (400) | `LIMITS` (db.ts) |
+-| Worker の中の失敗 | 「失敗した」(500)。ログは固定の文だけ | Cloudflare のダッシュボードの数 (中身は残らない) |
+-| 天気が読めない | 天気とおすすめが出ない (クローゼットは使える) | Open-Meteo の答え (`src/weather.ts` の parseWeather) |
++
++| 失敗                                  | 利用者に見えるもの                             | 確かめ方                                                                                                             |
++| ------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
++| セッションの期限切れ・消えた          | ログインの前の画面に戻る (401)                 | `GET /api/me` が 401                                                                                                 |
++| Google のログインの準備ができていない | 「Google のログインの準備ができていない」(503) | `src/worker/google-client.ts` の `GOOGLE_CLIENT_ID` が空 (README の「Google のログイン」)                            |
++| Google でのログインを確かめられない   | 「Google でのログインを確かめられない」(401)   | state (5 分) の期限、Google Cloud の戻り先 (redirect URI = ORIGIN + "/")、クライアント ID、Google の公開鍵が読めるか |
++| 写真が大きい・Exif が残る             | 理由を出す (400)                               | `src/worker/photo.ts` の理由の文                                                                                     |
++| 上限 (服 500・コーデ 5000)            | 「服は 500 着まで」など (400)                  | `LIMITS` (db.ts)                                                                                                     |
++| Worker の中の失敗                     | 「失敗した」(500)。ログは固定の文だけ          | Cloudflare のダッシュボードの数 (中身は残らない)                                                                     |
++| 天気が読めない                        | 天気とおすすめが出ない (クローゼットは使える)  | Open-Meteo の答え (`src/weather.ts` の parseWeather)                                                                 |
+ 
+ ## 戻し方
++
+ - 壊れた版を出したとき: 直す PR を出して `wk merge` → `wk deploy`。前の版に戻すなら revert の PR
+ - migrations は足すだけ (消す・名前を変えるものは書かない)。戻すときも新しい migration で
+ - 利用者のデータを消してしまったときに戻す手段は持たない (バックアップに個人のデータを置かない)。だから消す処理は db.ts の決まった関数だけ
+ 
+ ## テストの体制
++
+ - 認可: 別の利用者からは届かないことを `tests/unit/db.test.ts`・`worker.test.ts`・`routes.test.ts` で (Spec_OwnerOnly)
+ - D1 は `tests/unit/fake-d1.ts` (Node の SQLite に migrations を流したもの)
++
+ <!-- 不安定なテストの記録 (日付・どのテスト・原因・直し方)。再実行で通すのは直したことにならない -->
+ 
+ ## 依存
+-- `@simplewebauthn/server` 14.0.3・`@simplewebauthn/browser` 14.0.0 — パスキー (2026-11-15。2 週間より前に出た版)
++
++- Google のログインは依存なし (Web Crypto で id_token の署名を確かめる)
+ - `zod` — 入力の検査。`react`・`react-dom` — 画面
+diff --git a/migrations/0001_init.sql b/migrations/0001_init.sql
+index 58e666a..69e934a 100644
+--- a/migrations/0001_init.sql
++++ b/migrations/0001_init.sql
+@@ -1,5 +1,5 @@
+ -- 守りの部分 (wakuwaku guard で書き換え禁止)。欄を足すときは DATA.md を先に直し、人に頼む。
+--- 持つのは: ランダムな利用者 ID・パスキーの公開鍵・セッションの指紋 (SHA-256)・服 (写真)・コーデと、その日の気温と湿度の数字だけ。
++-- 持つのは: ランダムな利用者 ID・Google の利用者番号 (sub) の SHA-256 の指紋・セッションの指紋 (SHA-256)・服 (写真)・コーデと、その日の気温と湿度の数字だけ。
+ -- 名前・メール・パスワード・場所・IP・User-Agent は持たない (scripts/data-guard.mjs が欄の名前を検査する)。
+ 
+ CREATE TABLE users (
+@@ -7,15 +7,11 @@ CREATE TABLE users (
+   created_at INTEGER NOT NULL
+ );
+ 
+-CREATE TABLE passkeys (
+-  credential_id TEXT PRIMARY KEY,
+-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+-  public_key BLOB NOT NULL,
+-  counter INTEGER NOT NULL,
+-  transports TEXT NOT NULL,
++CREATE TABLE google_logins (
++  subject_hash TEXT PRIMARY KEY,
++  user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+   created_at INTEGER NOT NULL
+ );
+-CREATE INDEX passkeys_user ON passkeys(user_id);
+ 
+ CREATE TABLE challenges (
+   id TEXT PRIMARY KEY,
+diff --git a/package-lock.json b/package-lock.json
+index af90e41..a3ebcb2 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -6,8 +6,6 @@
+     "": {
+       "name": "{{NAME}}",
+       "dependencies": {
+-        "@simplewebauthn/browser": "14.0.0",
+-        "@simplewebauthn/server": "14.0.3",
+         "react": "19.3.1",
+         "react-dom": "19.3.1",
+         "zod": "4.6.7"
+@@ -1442,12 +1440,6 @@
+         "node": "^20.19.0 || ^22.13.0 || >=24"
+       }
+     },
+-    "node_modules/@hexagon/base64": {
+-      "version": "1.1.28",
+-      "resolved": "https://registry.npmjs.org/@hexagon/base64/-/base64-1.1.28.tgz",
+-      "integrity": "sha512-lhqDEAvWixy3bZ+UOYbPwUbBkwBq5C1LAJ/xPC8Oi+lL54oyakv/npbA0aU2hgCsx/1NUd4IBvV03+aUBWxerw==",
+-      "license": "MIT"
+-    },
+     "node_modules/@humanfs/core": {
+       "version": "0.19.2",
+       "resolved": "https://registry.npmjs.org/@humanfs/core/-/core-0.19.2.tgz",
+@@ -2514,12 +2506,6 @@
+       "dev": true,
+       "license": "MIT"
+     },
+-    "node_modules/@levischuck/tiny-cbor": {
+-      "version": "0.2.11",
+-      "resolved": "https://registry.npmjs.org/@levischuck/tiny-cbor/-/tiny-cbor-0.2.11.tgz",
+-      "integrity": "sha512-llBRm4dT4Z89aRsm6u2oEZ8tfwL/2l6BwpZ7JcyieouniDECM5AqNgr/y08zalEIvW3RSK4upYyybDcmjXqAow==",
+-      "license": "MIT"
+-    },
+     "node_modules/@oxc-project/types": {
+       "version": "0.156.0",
+       "resolved": "https://registry.npmjs.org/@oxc-project/types/-/types-0.156.0.tgz",
+@@ -2530,239 +2516,6 @@
+         "url": "https://github.com/sponsors/oxc-project"
+       }
+     },
+-    "node_modules/@peculiar/asn1-android": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-android/-/asn1-android-2.11.1.tgz",
+-      "integrity": "sha512-AuUBRDNdWrgtnuJGXARa0Xdtq6OAD8GqezDQz6Qka7kyynMo9fzkcrtpBEHuX984uEB570BrhMZfJfkUDfpQfw==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-asym-key": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-asym-key/-/asn1-asym-key-2.11.1.tgz",
+-      "integrity": "sha512-YtXR0FbDtjHuNGvWXD4HFE7th5xYwG67O+ApDH/FZsjj5MOrWHzDvqwZ1vm6uFUJtMAkUDcF6VMPGOJ5gnLyUA==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-pkcs8": "^2.11.1",
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-cms": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-cms/-/asn1-cms-2.11.1.tgz",
+-      "integrity": "sha512-Bk+oatE62dW0Tzzpfk6vdQxfGGEfvuGdWgmijnKjcv7HqZCJISs85z4zw2uDArrk+R1Oel1wts/BBl7HHrtAcA==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "@peculiar/asn1-x509-attr": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-csr": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-csr/-/asn1-csr-2.11.1.tgz",
+-      "integrity": "sha512-KVfbXaKng8886/tOPG55t5K1XkTkGbR4amjIJzytXWobFU5nZgw/sKnSpa1hxP17nUSsrOF/7Mt9WUYeyLsi6Q==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-ecc": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-ecc/-/asn1-ecc-2.11.1.tgz",
+-      "integrity": "sha512-7MSNji77fQa/oN3WAfwagMy8EoJFg50sW4hZ1dtr0zU1BSugit0I2DGpIdPhvkNplopQhz5bogxpn1077eaamA==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-pfx": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-pfx/-/asn1-pfx-2.11.1.tgz",
+-      "integrity": "sha512-2SN2z8qkc2hk/GgTYA8RN54wtsCDZShg9gI2Mq1vLhdj1adcv5fhTbiEmExZUaAMqlizxiEpULQDfHM5iYtn1g==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-cms": "^2.11.1",
+-        "@peculiar/asn1-pkcs8": "^2.11.1",
+-        "@peculiar/asn1-rsa": "^2.11.1",
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-pkcs8": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-pkcs8/-/asn1-pkcs8-2.11.1.tgz",
+-      "integrity": "sha512-HqsSrnpQghRp9SM9QSmR6fa4z/BNktnKq7928+oq4qF0VAnuHZ4cyePKvcxh9fP4taBCP/WHNItlVNsYaQm2qw==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-pkcs9": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-pkcs9/-/asn1-pkcs9-2.11.1.tgz",
+-      "integrity": "sha512-OHFkTg8D2zYafILqFE4KPbqX8srpvd3diGDc2h2cduumawc765mOHGcuFMGvLWlL2bbCMWMmMSCtlXptsOuiPA==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-cms": "^2.11.1",
+-        "@peculiar/asn1-pfx": "^2.11.1",
+-        "@peculiar/asn1-pkcs8": "^2.11.1",
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "@peculiar/asn1-x509-attr": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-rsa": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-rsa/-/asn1-rsa-2.11.1.tgz",
+-      "integrity": "sha512-6KwKGjulF489CpidZqkogNgLj6oGzgC4BL2FClM8PuJQ4t5NqT4q4a6A4vrSxBIBhMnL8hGYkLOpbVw0Vq38Tw==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-schema": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-schema/-/asn1-schema-2.11.1.tgz",
+-      "integrity": "sha512-jaU9OaCcbZUdyXx9hMETZB9xoNmxTGjOGFqd3cOwKFkpKnyKd9WxF3uqj4PvX4cyOMP9bSdHg5YyML2qtx/d/g==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/utils": "^2.0.2",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-x509": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-x509/-/asn1-x509-2.11.1.tgz",
+-      "integrity": "sha512-SXU4/X6B3FquqQAN6ARI0bFDUV7+L1WlvPEPMKzEMkstd2D7UyM0r93fv241+OjdhqAKYGx5MvV3gzZMAp0APA==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/utils": "^2.0.2",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-x509-attr": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-x509-attr/-/asn1-x509-attr-2.11.1.tgz",
+-      "integrity": "sha512-n7RKFrbTzt8pGBlZ90kmKEn1qsLTTyw7lrvHMK0xsA42kQugPk/GXYpNbEcl7DkkdVsU/one5UX7KQPfxLj8vQ==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/asn1-x509-post-quantum": {
+-      "version": "2.11.1",
+-      "resolved": "https://registry.npmjs.org/@peculiar/asn1-x509-post-quantum/-/asn1-x509-post-quantum-2.11.1.tgz",
+-      "integrity": "sha512-yD/pxCQ97nzwF7MGAW4kRd1WVLiMPhD39HxOnAr38DfGFwbpVhPnMbq+r6WX0XUrxn4w8ulsTdUafwVl46igLA==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-asym-key": "^2.11.1",
+-        "@peculiar/asn1-schema": "^2.11.1",
+-        "@peculiar/asn1-x509": "^2.11.1",
+-        "asn1js": "^3.0.10",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=14"
+-      }
+-    },
+-    "node_modules/@peculiar/utils": {
+-      "version": "2.0.3",
+-      "resolved": "https://registry.npmjs.org/@peculiar/utils/-/utils-2.0.3.tgz",
+-      "integrity": "sha512-+oL3HPFRIZ1St2K50lWCXiioIgSoxzz7R1J3uF6neO2yl1sgmpgY6XXJH4BdpoDkMWznQTeYF6oWNDZLCdQ4eQ==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "tslib": "^2.8.1"
+-      }
+-    },
+-    "node_modules/@peculiar/x509": {
+-      "version": "2.2.0",
+-      "resolved": "https://registry.npmjs.org/@peculiar/x509/-/x509-2.2.0.tgz",
+-      "integrity": "sha512-adpW58ySPQMOUPv8pTKT3RIyCFqfUFt8X05ukPdtkQToXDVr8dMtxuenik1yx8tNFTbpApWsM/Hi5SzlIx48+Q==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@peculiar/asn1-cms": "^2.11.0",
+-        "@peculiar/asn1-csr": "^2.11.0",
+-        "@peculiar/asn1-ecc": "^2.11.0",
+-        "@peculiar/asn1-pkcs9": "^2.11.0",
+-        "@peculiar/asn1-rsa": "^2.11.0",
+-        "@peculiar/asn1-schema": "^2.11.0",
+-        "@peculiar/asn1-x509": "^2.11.0",
+-        "@peculiar/asn1-x509-post-quantum": "^2.11.0",
+-        "pvtsutils": "^1.3.6",
+-        "tslib": "^2.8.1",
+-        "tsyringe": "^4.10.0"
+-      },
+-      "engines": {
+-        "node": ">=20.0.0"
+-      }
+-    },
+     "node_modules/@playwright/test": {
+       "version": "1.65.0",
+       "resolved": "https://registry.npmjs.org/@playwright/test/-/test-1.65.0.tgz",
+@@ -3095,33 +2848,6 @@
+       "dev": true,
+       "license": "MIT"
+     },
+-    "node_modules/@simplewebauthn/browser": {
+-      "version": "14.0.0",
+-      "resolved": "https://registry.npmjs.org/@simplewebauthn/browser/-/browser-14.0.0.tgz",
+-      "integrity": "sha512-1odWVqeEBTl7lJ9zMKLEsmTlnyrDO5iRcTvfMKKk1WThUnp/i8JJdffdj2icP+tty159s4PgwE3BiMoEW9NFow==",
+-      "license": "MIT"
+-    },
+-    "node_modules/@simplewebauthn/server": {
+-      "version": "14.0.3",
+-      "resolved": "https://registry.npmjs.org/@simplewebauthn/server/-/server-14.0.3.tgz",
+-      "integrity": "sha512-D39/0fiDiYmGV+nraY9s63D1Ho2AX/waMLy22/9gUadTUuvbAnstfb4bpbHYbwZuV5ZLDYN1SmzDKuiHzKAA4Q==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@hexagon/base64": "^1.1.27",
+-        "@levischuck/tiny-cbor": "^0.2.2",
+-        "@peculiar/asn1-android": "^2.6.0",
+-        "@peculiar/asn1-ecc": "^2.6.1",
+-        "@peculiar/asn1-rsa": "^2.6.1",
+-        "@peculiar/asn1-schema": "^2.6.0",
+-        "@peculiar/asn1-x509": "^2.6.1",
+-        "@peculiar/asn1-x509-post-quantum": "^2.9.4",
+-        "@peculiar/x509": "^2.1.0",
+-        "reflect-metadata": "^0.2.2"
+-      },
+-      "engines": {
+-        "node": ">=20.0.0"
+-      }
+-    },
+     "node_modules/@sindresorhus/is": {
+       "version": "7.2.0",
+       "resolved": "https://registry.npmjs.org/@sindresorhus/is/-/is-7.2.0.tgz",
+@@ -4479,20 +4205,6 @@
+         "node": ">= 14"
+       }
+     },
+-    "node_modules/asn1js": {
+-      "version": "3.1.0",
+-      "resolved": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz",
+-      "integrity": "sha512-HWYi1THkOqguCiO+vwj09ZkQFD2kKEsejYHAYCtX0D80WVdoDnvRc9IukXX/jeb0T9NRWJnRtqwdbHltnFjwXA==",
+-      "license": "BSD-3-Clause",
+-      "dependencies": {
+-        "pvtsutils": "^1.3.6",
+-        "pvutils": "^1.2.0",
+-        "tslib": "^2.8.1"
+-      },
+-      "engines": {
+-        "node": ">=12.0.0"
+-      }
+-    },
+     "node_modules/assertion-error": {
+       "version": "2.0.1",
+       "resolved": "https://registry.npmjs.org/assertion-error/-/assertion-error-2.0.1.tgz",
+@@ -6613,24 +6325,6 @@
+       ],
+       "license": "MIT"
+     },
+-    "node_modules/pvtsutils": {
+-      "version": "1.3.6",
+-      "resolved": "https://registry.npmjs.org/pvtsutils/-/pvtsutils-1.3.6.tgz",
+-      "integrity": "sha512-PLgQXQ6H2FWCaeRak8vvk1GW462lMxB5s3Jm673N82zI4vqtVUPuZdffdZbPDFRoU8kAhItWFtPCWiPpp4/EDg==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "tslib": "^2.8.1"
+-      }
+-    },
+-    "node_modules/pvutils": {
+-      "version": "1.2.0",
+-      "resolved": "https://registry.npmjs.org/pvutils/-/pvutils-1.2.0.tgz",
+-      "integrity": "sha512-BbubeCEyTuQjVMakvJQ/Sxbc93F2pwmbsxONT/ZRrwU7Ua38d8unYTwXpTVLAKJ4BDuH9IGztCjQcd/N/39Dvg==",
+-      "license": "MIT",
+-      "engines": {
+-        "node": ">=16.0.0"
+-      }
+-    },
+     "node_modules/qified": {
+       "version": "0.10.1",
+       "resolved": "https://registry.npmjs.org/qified/-/qified-0.10.1.tgz",
+@@ -6689,12 +6383,6 @@
+         "react": "^19.3.1"
+       }
+     },
+-    "node_modules/reflect-metadata": {
+-      "version": "0.2.2",
+-      "resolved": "https://registry.npmjs.org/reflect-metadata/-/reflect-metadata-0.2.2.tgz",
+-      "integrity": "sha512-urBwgfrvVP/eAyXx4hluJivBKzuEbSQs9rKWCrCkbSxNv8mxPcUZKeuoF3Uy4mJl3Lwprp6yy5/39VWigZ4K6Q==",
+-      "license": "Apache-2.0"
+-    },
+     "node_modules/require-from-string": {
+       "version": "2.0.2",
+       "resolved": "https://registry.npmjs.org/require-from-string/-/require-from-string-2.0.2.tgz",
+@@ -7074,24 +6762,7 @@
+       "version": "2.9.1",
+       "resolved": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz",
+       "integrity": "sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==",
+-      "license": "0BSD"
+-    },
+-    "node_modules/tsyringe": {
+-      "version": "4.10.0",
+-      "resolved": "https://registry.npmjs.org/tsyringe/-/tsyringe-4.10.0.tgz",
+-      "integrity": "sha512-axr3IdNuVIxnaK5XGEUFTu3YmAQ6lllgrvqfEoR16g/HGnYY/6We4oWENtAnzK6/LpJ2ur9PAb80RBt7/U4ugw==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "tslib": "^1.9.3"
+-      },
+-      "engines": {
+-        "node": ">= 6.0.0"
+-      }
+-    },
+-    "node_modules/tsyringe/node_modules/tslib": {
+-      "version": "1.14.1",
+-      "resolved": "https://registry.npmjs.org/tslib/-/tslib-1.14.1.tgz",
+-      "integrity": "sha512-Xni35NKzjgMrwevysHTCArtLDpPvye8zV/0E4EyYn43P7/7qvQwPh9BGkHewbMulVntbigmcT7rdX3BNo9wRJg==",
++      "dev": true,
+       "license": "0BSD"
+     },
+     "node_modules/tunnel": {
+diff --git a/package.json b/package.json
+index 436cb40..aaa3973 100644
+--- a/package.json
++++ b/package.json
+@@ -20,8 +20,6 @@
+     "bundle": "npm run build && sh scripts/limit.sh 2G 2 wrangler deploy --dry-run --minify --outdir bundle && mv bundle/index.js bundle/worker.js"
+   },
+   "dependencies": {
+-    "@simplewebauthn/browser": "14.0.0",
+-    "@simplewebauthn/server": "14.0.3",
+     "react": "19.3.1",
+     "react-dom": "19.3.1",
+     "zod": "4.6.7"
+diff --git a/playwright.config.ts b/playwright.config.ts
+index c726029..d7bb046 100644
+--- a/playwright.config.ts
++++ b/playwright.config.ts
+@@ -1,3 +1,4 @@
++import { generateKeyPairSync } from "node:crypto";
+ import { existsSync, readdirSync } from "node:fs";
+ import { join } from "node:path";
+ import { defineConfig, devices } from "@playwright/test";
+@@ -21,13 +22,27 @@ const launch = executablePath === undefined ? {} : { launchOptions: { executable
+ 
+ const base = process.env.BASE_URL;
+ 
++/**
++ * e2e の「Google」の鍵 (ログインは Google だけ、2026-12-09)。e2e のたびに作り、repo には置かない。
++ * 秘密鍵はテスト (tests/e2e/google-login.ts) が id_token に署名するのに、公開鍵は手元の wrangler dev に渡す。
++ * 手元の Worker は ORIGIN が http://localhost: のときだけ、これを Google の鍵の代わりに使う。
++ * 一度作ったら環境変数で子のプロセス (テストの worker・wrangler dev) に渡す (作り直さない)。
++ */
++if (process.env.E2E_GOOGLE_KEY === undefined) {
++  const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
++  process.env.E2E_GOOGLE_KEY = privateKey.export({ type: "pkcs8", format: "pem" }) as string;
++  process.env.E2E_GOOGLE_JWKS = JSON.stringify({
++    keys: [{ ...publicKey.export({ format: "jwk" }), kid: "e2e" }],
++  });
++}
++
+ export default defineConfig({
+   testDir: "tests/e2e",
+   retries: process.env.CI ? 1 : 0,
+   // 手元の機械を守る: ブラウザは同時に 2 つまで (npm run e2e は 3G・2 コアの cgroup の中で動く)
+   workers: 2,
+   reporter: process.env.CI ? "github" : "list",
+-  // パスキーは IP では使えないので localhost (wrangler.jsonc の ORIGIN と同じ)
++  // Google の戻り先に合わせて localhost (wrangler.jsonc の ORIGIN と同じ)
+   use: { baseURL: base ?? "http://localhost:8787", trace: "retain-on-failure" },
+   // スマホが最優先 (持ち主 2026-11-21)。まず iPhone の大きさ・タッチで、次に広い画面で
+   projects: [
+@@ -39,7 +54,7 @@ export default defineConfig({
+     : {
+         // 手元の D1 (SQLite) を毎回作り直して migrations を流す
+         command:
+-          "rm -rf .wrangler/state && npm run build && npx wrangler d1 migrations apply DB --local && npx wrangler dev --port 8787 --ip 127.0.0.1",
++          'rm -rf .wrangler/state && npm run build && npx wrangler d1 migrations apply DB --local && npx wrangler dev --port 8787 --ip 127.0.0.1 --var GOOGLE_CLIENT_ID:e2e-client --var "GOOGLE_TEST_JWKS:$E2E_GOOGLE_JWKS"',
+         url: "http://127.0.0.1:8787/",
+         reuseExistingServer: !process.env.CI,
+         timeout: 120_000,
+diff --git a/src/App.tsx b/src/App.tsx
+index 3351902..262dce4 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -2,7 +2,7 @@
+ import { useCallback, useEffect, useState } from "react";
+ import { z } from "zod";
+ import { api, ApiError, type Clothing, type Outfit } from "./client";
+-import { login, register } from "./passkey";
++import { finishGoogle, startGoogle } from "./google";
+ import { recommend, similarDays } from "./recommend";
+ import { shrinkPhoto } from "./shrink";
+ import { load, save } from "./storage";
+@@ -28,34 +28,42 @@ function message(e: unknown): string {
+ 
+ export function App() {
+   const [state, setState] = useState<"loading" | "out" | "in">("loading");
++  const [loginError, setLoginError] = useState("");
+   useEffect(() => {
+-    api.me().then(
+-      () => setState("in"),
+-      () => setState("out"),
+-    );
++    const check = () =>
++      api.me().then(
++        () => setState("in"),
++        () => setState("out"),
++      );
++    // Google から戻ったところなら、先にログインを済ませる
++    finishGoogle().then(check, (e: unknown) => {
++      setLoginError(message(e));
++      void check();
++    });
+   }, []);
+   if (state === "loading") return <main aria-busy="true" />;
+-  return state === "in" ? <Home onOut={() => setState("out")} /> : <Welcome onIn={() => setState("in")} />;
++  return state === "in" ? <Home onOut={() => setState("out")} /> : <Welcome initialError={loginError} />;
+ }
+ 
+-function Welcome({ onIn }: { onIn: () => void }) {
+-  const [error, setError] = useState("");
+-  const run = (f: () => Promise<void>) => () => {
++function Welcome({ initialError }: { initialError: string }) {
++  const [error, setError] = useState(initialError);
++  const [busy, setBusy] = useState(false);
++  const google = () => {
+     setError("");
+-    f().then(onIn, (e: unknown) => setError(message(e)));
++    setBusy(true);
++    startGoogle().catch((e: unknown) => {
++      setError(message(e));
++      setBusy(false);
++    });
+   };
+   return (
+     <main>
+       <h1>{"{{NAME}}"}</h1>
+       {/* prettier-ignore */}
+       <p data-testid="goal">{"{{GOAL}}"}</p>
+-      <p>ログインはパスキーだけ。パスワードもメールアドレスも要りません。</p>
+-      {/* パスキーに名前を付けさせない (持ち主の指定、2026-11-26)。端末の一覧にはアプリの名前で出る */}
+-      <button type="button" onClick={run(() => register("{{NAME}}"))}>
+-        はじめる
+-      </button>
+-      <button type="button" onClick={run(login)}>
+-        パスキーでログイン
++      <p>ログインは Google だけ。パスワードはなく、メールアドレスも名前も受け取りません。</p>
++      <button type="button" disabled={busy} onClick={google}>
++        Google ではじめる
+       </button>
+       {error && <p role="alert">{error}</p>}
+     </main>
+diff --git a/src/client.ts b/src/client.ts
+index 41566c4..46a0449 100644
+--- a/src/client.ts
++++ b/src/client.ts
+@@ -1,5 +1,5 @@
+ // サーバー (/api/) との通信。答えは zod で検査してから使う。
+-// ログイン (src/passkey.ts) のあとは Cookie (HttpOnly) が自動で付くので、ここでは何も持たない。
++// ログイン (src/google.ts) のあとは Cookie (HttpOnly) が自動で付くので、ここでは何も持たない。
+ import { z } from "zod";
+ 
+ export class ApiError extends Error {
+diff --git a/src/google.ts b/src/google.ts
+new file mode 100644
+index 0000000..576ecba
+--- /dev/null
++++ b/src/google.ts
+@@ -0,0 +1,32 @@
++// Google でのログイン (持ち主の決定 2026-12-09: ログインは Google だけ)。パスワードもメールも、この画面では扱わない。
++// 1. サーバーに頼んで Google の画面の URL をもらい (state と nonce はサーバーが決めて 5 分だけ覚える)、そこへ移る
++// 2. Google から "/#id_token=…&state=…" で戻ったら、id_token を URL と履歴から消してからサーバーに渡す
++import { z } from "zod";
++import { call } from "./client";
++
++const Start = z.object({ url: z.string().startsWith("https://") });
++const Ok = z.object({ ok: z.literal(true) });
++
++/** Google の画面へ移る。 */
++export async function startGoogle(
++  go: (url: string) => void = (u) => window.location.assign(u),
++): Promise<void> {
++  const r = await call("auth/google/start", Start, { method: "POST" });
++  go(r.url);
++}
++
++/** Google から戻ったところなら、ログインを済ませて true。戻りでなければ false。やめた・失敗したら例外。 */
++export async function finishGoogle(
++  loc: Pick<Location, "hash" | "pathname" | "search"> = window.location,
++  hist: Pick<History, "replaceState"> = window.history,
++): Promise<boolean> {
++  const h = new URLSearchParams(loc.hash.slice(1));
++  const idToken = h.get("id_token");
++  const state = h.get("state");
++  if (idToken === null && !h.has("error")) return false;
++  // id_token を URL・履歴・画面の共有に残さない
++  hist.replaceState(null, "", loc.pathname + loc.search);
++  if (idToken === null || state === null) throw new Error("Google でのログインをやめた");
++  await call("auth/google/finish", Ok, { method: "POST", body: { state, idToken } });
++  return true;
++}
+diff --git a/src/passkey.ts b/src/passkey.ts
+deleted file mode 100644
+index 42673dd..0000000
+--- a/src/passkey.ts
++++ /dev/null
+@@ -1,20 +0,0 @@
+-// パスキーでの登録とログイン (端末のパスキーを使う。パスワードもメールもない)。
+-import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
+-import { z } from "zod";
+-import { call } from "./client";
+-
+-const Begin = z.object({ challengeId: z.string(), options: z.looseObject({ challenge: z.string() }) });
+-const Ok = z.object({ ok: z.literal(true) });
+-
+-/** 新しく始める。displayName は端末のパスキーの一覧に出る名前 (サーバーには残らない)。 */
+-export async function register(displayName: string): Promise<void> {
+-  const b = await call("auth/register/options", Begin, { method: "POST", body: { displayName } });
+-  const response = await startRegistration({ optionsJSON: b.options as never });
+-  await call("auth/register/verify", Ok, { method: "POST", body: { challengeId: b.challengeId, response } });
+-}
+-
+-export async function login(): Promise<void> {
+-  const b = await call("auth/login/options", Begin, { method: "POST" });
+-  const response = await startAuthentication({ optionsJSON: b.options as never });
+-  await call("auth/login/verify", Ok, { method: "POST", body: { challengeId: b.challengeId, response } });
+-}
+diff --git a/src/worker/auth.ts b/src/worker/auth.ts
+deleted file mode 100644
+index ee6dc07..0000000
+--- a/src/worker/auth.ts
++++ /dev/null
+@@ -1,105 +0,0 @@
+-// ログインはパスキーだけ。守りの部分 (wakuwaku guard で書き換え禁止)。
+-// - パスワード・メール・名前を受け取らない・持たない。サーバーに置くのはランダムな利用者 ID・パスキーの ID・公開鍵・回数・つなぎ方
+-// - 表示名 (端末のパスキーの一覧に出る名前) は options に入れるだけで、保存しない
+-// - 問題 (challenge) は D1 に 5 分だけ置き、1 回使ったら消す
+-import {
+-  generateAuthenticationOptions,
+-  generateRegistrationOptions,
+-  verifyAuthenticationResponse,
+-  verifyRegistrationResponse,
+-  type AuthenticationResponseJSON,
+-  type RegistrationResponseJSON,
+-} from "@simplewebauthn/server";
+-import type { Store } from "./db";
+-import { randomId } from "./session";
+-
+-export const CHALLENGE_TTL_MS = 300_000; // 5 分
+-export const RP_NAME = "{{NAME}}";
+-
+-/** origin (https://example.workers.dev) から、パスキーの持ち主の名前 (rp ID = ホスト名) を決める。 */
+-export function rpId(origin: string): string {
+-  return new URL(origin).hostname;
+-}
+-
+-export async function registerOptions(store: Store, origin: string, displayName: string, now: number) {
+-  const userId = randomId(16);
+-  const options = await generateRegistrationOptions({
+-    rpName: RP_NAME,
+-    rpID: rpId(origin),
+-    userName: displayName,
+-    userID: new TextEncoder().encode(userId),
+-    attestationType: "none",
+-    authenticatorSelection: { residentKey: "required", userVerification: "preferred" },
+-  });
+-  const challengeId = randomId(16);
+-  await store.putChallenge(challengeId, options.challenge, "register", userId, now + CHALLENGE_TTL_MS);
+-  return { challengeId, options };
+-}
+-
+-/** 登録を確かめ、利用者とパスキーを作る。成り立たなければ null。 */
+-export async function registerVerify(
+-  store: Store,
+-  origin: string,
+-  challengeId: string,
+-  response: RegistrationResponseJSON,
+-  now: number,
+-): Promise<string | null> {
+-  const c = await store.takeChallenge(challengeId, "register", now);
+-  if (c === null || c.pendingUser === null) return null;
+-  const opts = {
+-    response,
+-    expectedChallenge: c.challenge,
+-    expectedOrigin: origin,
+-    expectedRPID: rpId(origin),
+-    requireUserVerification: false,
+-  };
+-  // 形の壊れた応答は例外になる。確かめられないのと同じに扱う
+-  const v = await verifyRegistrationResponse(opts).catch(() => null);
+-  if (v === null || !v.verified) return null;
+-  const cred = v.registrationInfo.credential;
+-  await store.createUserWithPasskey(
+-    c.pendingUser,
+-    cred.id,
+-    { publicKey: cred.publicKey, counter: cred.counter, transports: cred.transports ?? [] },
+-    now,
+-  );
+-  return c.pendingUser;
+-}
+-
+-export async function loginOptions(store: Store, origin: string, now: number) {
+-  const options = await generateAuthenticationOptions({ rpID: rpId(origin), userVerification: "preferred" });
+-  const challengeId = randomId(16);
+-  await store.putChallenge(challengeId, options.challenge, "login", null, now + CHALLENGE_TTL_MS);
+-  return { challengeId, options };
+-}
+-
+-/** ログインを確かめる。成り立てば利用者 ID、だめなら null。 */
+-export async function loginVerify(
+-  store: Store,
+-  origin: string,
+-  challengeId: string,
+-  response: AuthenticationResponseJSON,
+-  now: number,
+-): Promise<string | null> {
+-  const c = await store.takeChallenge(challengeId, "login", now);
+-  if (c === null) return null;
+-  const key = await store.findPasskey(response.id);
+-  if (key === null) return null;
+-  const opts = {
+-    response,
+-    expectedChallenge: c.challenge,
+-    expectedOrigin: origin,
+-    expectedRPID: rpId(origin),
+-    credential: {
+-      id: response.id,
+-      publicKey: key.publicKey,
+-      counter: key.counter,
+-      transports: key.transports,
+-    },
+-    requireUserVerification: false,
+-  };
+-  const v = await verifyAuthenticationResponse(opts).catch(() => null);
+-  if (v === null || !v.verified) return null;
+-  await store.updateCounter(key.userId, response.id, v.authenticationInfo.newCounter);
+-  return key.userId;
+-}
+diff --git a/src/worker/db.ts b/src/worker/db.ts
+index 19df036..0e5a84d 100644
+--- a/src/worker/db.ts
++++ b/src/worker/db.ts
+@@ -1,6 +1,6 @@
+ // D1 に触れてよいのはこのファイルだけ (scripts/db-guard.mjs が CI で止める)。守りの部分 (wakuwaku guard で書き換え禁止)。
+ // 利用者のデータを読む・書く関数は全部 userId を受け取り、必ず `WHERE user_id = ?` を付ける (他人のデータを読めない・消せない)。
+-// 利用者をまたいで引くのは、ログインの途中 (パスキーの ID・セッションの指紋から誰かを知る) だけ。
++// 利用者をまたいで引くのは、ログインの途中 (Google の利用者番号の指紋・セッションの指紋から誰かを知る) だけ。
+ 
+ export interface DbEnv {
+   DB: D1Database;
+@@ -9,13 +9,6 @@ export interface DbEnv {
+ /** 1 人が持てる量の上限 (無料枠と、壊れたクライアントからサーバーを守る)。 */
+ export const LIMITS = { clothes: 500, outfits: 5000, itemsPerOutfit: 12 } as const;
+ 
+-export interface Passkey {
+-  userId: string;
+-  publicKey: Uint8Array<ArrayBuffer>;
+-  counter: number;
+-  transports: string[];
+-}
+-
+ export interface Challenge {
+   challenge: string;
+   pendingUser: string | null;
+@@ -117,41 +110,33 @@ export class Store {
+     return { challenge: row.challenge, pendingUser: row.pending_user };
+   }
+ 
+-  async createUserWithPasskey(
+-    userId: string,
+-    credentialId: string,
+-    key: Omit<Passkey, "userId">,
+-    now: number,
+-  ) {
++  /** Google の利用者番号の指紋から、利用者を引く。 */
++  async findGoogleUser(subjectHash: string): Promise<string | null> {
++    const row = await this.#db
++      .prepare("SELECT user_id FROM google_logins WHERE subject_hash = ?")
++      .bind(subjectHash)
++      .first<{ user_id: string }>();
++    return row === null ? null : row.user_id;
++  }
++
++  async createUserWithGoogle(userId: string, subjectHash: string, now: number) {
+     await this.#db.batch([
+       this.#db.prepare("INSERT INTO users (id, created_at) VALUES (?, ?)").bind(userId, now),
+       this.#db
+-        .prepare(
+-          "INSERT INTO passkeys (credential_id, user_id, public_key, counter, transports, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+-        )
+-        .bind(credentialId, userId, key.publicKey, key.counter, JSON.stringify(key.transports), now),
++        .prepare("INSERT INTO google_logins (subject_hash, user_id, created_at) VALUES (?, ?, ?)")
++        .bind(subjectHash, userId, now),
+     ]);
+   }
+ 
+-  async findPasskey(credentialId: string): Promise<Passkey | null> {
+-    const row = await this.#db
+-      .prepare("SELECT user_id, public_key, counter, transports FROM passkeys WHERE credential_id = ?")
+-      .bind(credentialId)
+-      .first<{ user_id: string; public_key: unknown; counter: number; transports: string }>();
+-    if (row === null) return null;
+-    return {
+-      userId: row.user_id,
+-      publicKey: toBytes(row.public_key),
+-      counter: row.counter,
+-      transports: JSON.parse(row.transports) as string[],
+-    };
+-  }
+-
+-  async updateCounter(userId: string, credentialId: string, counter: number) {
+-    await this.#db
+-      .prepare("UPDATE passkeys SET counter = ? WHERE credential_id = ? AND user_id = ?")
+-      .bind(counter, credentialId, userId)
++  /** 今の利用者に Google をつなぐ (パスキーのころのアカウントの引き継ぎ)。もう別の Google がつながっていれば false。 */
++  async linkGoogle(userId: string, subjectHash: string, now: number): Promise<boolean> {
++    const r = await this.#db
++      .prepare(
++        "INSERT OR IGNORE INTO google_logins (subject_hash, user_id, created_at) SELECT ?, id, ? FROM users WHERE id = ?",
++      )
++      .bind(subjectHash, now, userId)
+       .run();
++    return r.meta.changes > 0;
+   }
+ 
+   async putLogin(userId: string, sidHash: string, expiresAt: number, now: number) {
+@@ -182,7 +167,7 @@ export class Store {
+   /** アカウントと全データを消す。 */
+   async deleteUser(userId: string) {
+     await this.#db.batch(
+-      ["outfit_items", "outfits", "clothes", "logins", "passkeys"]
++      ["outfit_items", "outfits", "clothes", "logins", "google_logins"]
+         .map((t) => this.#db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).bind(userId))
+         .concat([this.#db.prepare("DELETE FROM users WHERE id = ?").bind(userId)]),
+     );
+diff --git a/src/worker/google-client.ts b/src/worker/google-client.ts
+new file mode 100644
+index 0000000..5bf9133
+--- /dev/null
++++ b/src/worker/google-client.ts
+@@ -0,0 +1,5 @@
++// Google の OAuth クライアント ID。公開してよい値 (ブラウザの URL にも出る)。秘密ではない。client secret は使わない・置かない。
++// 持ち主が Google Cloud で「ウェブ アプリケーション」のクライアントを作り、その ID をここに書く (README の「Google のログイン」)。
++// 空のあいだは Google のログインは 503 (「準備ができていない」)。手元の確認では Worker の vars の GOOGLE_CLIENT_ID が先に効く。
++// wk deploy は本番の Worker の vars を ORIGIN だけにするので、本番の値はこのファイルで渡す。
++export const GOOGLE_CLIENT_ID = "";
+diff --git a/src/worker/google.ts b/src/worker/google.ts
+new file mode 100644
+index 0000000..acc96a3
+--- /dev/null
++++ b/src/worker/google.ts
+@@ -0,0 +1,163 @@
++// ログインは Google だけ (持ち主の決定 2026-12-09)。OpenID Connect の id_token を、秘密の値なしで確かめる。
++// - 頼むのは scope=openid だけ。メール・名前・写真は Google に頼まない・受け取らない・残さない
++// - サーバー (D1) に置くのは Google の利用者番号 (sub) の SHA-256 の指紋だけ (google_logins)。sub そのものは持たない
++// - client secret は使わない (持たない)。id_token の署名を Google の公開鍵 (JWKS) で確かめ、iss・aud・exp・nonce を見る
++// - state と nonce は challenges に 5 分だけ置き、1 回使ったら消す (別の画面から持ち込んだ id_token を受けない)
++import type { Store } from "./db";
++import { fingerprint, randomId } from "./session";
++
++export const GOOGLE_AUTH = "https://accounts.google.com/o/oauth2/v2/auth";
++export const GOOGLE_CERTS = "https://www.googleapis.com/oauth2/v3/certs";
++const ISSUERS = new Set(["https://accounts.google.com", "accounts.google.com"]);
++export const CHALLENGE_TTL_MS = 300_000; // 5 分
++const SKEW_S = 300; // 時計のずれを 5 分まで許す
++const CERTS_TTL_MS = 3_600_000; // 公開鍵は 1 時間だけ覚える
++
++export interface Jwk {
++  kid: string;
++  kty: string;
++  n: string;
++  e: string;
++}
++/** Google の公開鍵を読む関数 (テストでは差し替える)。fresh なら覚えたものを使わずに読み直す。 */
++export type Certs = (fresh: boolean) => Promise<Jwk[]>;
++
++let cached: { keys: Jwk[]; until: number } | null = null;
++
++/** Google の公開鍵 (JWKS) を読む。1 時間は覚えておく。 */
++export const googleCerts: Certs = async (fresh) => {
++  if (!fresh && cached !== null && cached.until > Date.now()) return cached.keys;
++  const res = await fetch(GOOGLE_CERTS);
++  if (!res.ok) throw new Error("公開鍵を読めない");
++  const keys = ((await res.json()) as { keys: Jwk[] }).keys;
++  cached = { keys, until: Date.now() + CERTS_TTL_MS };
++  return keys;
++};
++
++/**
++ * e2e だけ: 手元の wrangler dev (ORIGIN が http://localhost:) のときだけ、テストの公開鍵 (JWKS の JSON) を Google の鍵の代わりに使う。
++ * 本番・プレビューの ORIGIN は https なので、値があっても効かない (wk deploy は vars を ORIGIN だけにする)。
++ */
++export function localTestCerts(origin: string, jwks: string | undefined): Certs | null {
++  if (jwks === undefined || jwks === "" || !origin.startsWith("http://localhost:")) return null;
++  const keys = (JSON.parse(jwks) as { keys: Jwk[] }).keys;
++  return async () => keys;
++}
++
++function fromBase64url(s: string): Uint8Array<ArrayBuffer> {
++  const b = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
++  return Uint8Array.from(b, (c) => c.charCodeAt(0));
++}
++
++function decodePart(s: string): Record<string, unknown> | null {
++  try {
++    const v: unknown = JSON.parse(new TextDecoder().decode(fromBase64url(s)));
++    return typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
++  } catch {
++    return null;
++  }
++}
++
++async function verifySignature(jwk: Jwk, data: string, sig: string): Promise<boolean> {
++  try {
++    const key = await crypto.subtle.importKey(
++      "jwk",
++      { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: "RS256", ext: true },
++      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
++      false,
++      ["verify"],
++    );
++    return await crypto.subtle.verify(
++      "RSASSA-PKCS1-v1_5",
++      key,
++      fromBase64url(sig),
++      new TextEncoder().encode(data),
++    );
++  } catch {
++    return false;
++  }
++}
++
++/** id_token を確かめ、Google の利用者番号 (sub) を返す。成り立たなければ null。 */
++export async function verifyIdToken(
++  token: string,
++  expect: { clientId: string; nonce: string; now: number },
++  certs: Certs,
++): Promise<string | null> {
++  const parts = token.split(".");
++  if (parts.length !== 3) return null;
++  const [h, p, sig] = parts as [string, string, string];
++  const header = decodePart(h);
++  const claims = decodePart(p);
++  if (header === null || claims === null || header.alg !== "RS256" || typeof header.kid !== "string")
++    return null;
++  const kid = header.kid;
++  let jwk = (await certs(false)).find((k) => k.kid === kid);
++  // Google は鍵を入れ替える。知らない kid なら 1 回だけ読み直す
++  jwk ??= (await certs(true)).find((k) => k.kid === kid);
++  if (jwk === undefined || !(await verifySignature(jwk, `${h}.${p}`, sig))) return null;
++  const nowS = expect.now / 1000;
++  const ok =
++    typeof claims.iss === "string" &&
++    ISSUERS.has(claims.iss) &&
++    claims.aud === expect.clientId &&
++    typeof claims.exp === "number" &&
++    claims.exp + SKEW_S > nowS &&
++    typeof claims.iat === "number" &&
++    claims.iat - SKEW_S <= nowS &&
++    claims.nonce === expect.nonce &&
++    typeof claims.sub === "string" &&
++    /^[A-Za-z0-9_-]{1,255}$/.test(claims.sub);
++  return ok ? (claims.sub as string) : null;
++}
++
++/** Google の画面へ行く URL を作る。state と nonce は D1 に 5 分。戻り先は origin の "/" (Google に登録する URI と同じ)。 */
++export async function googleStart(
++  store: Store,
++  origin: string,
++  clientId: string,
++  now: number,
++): Promise<string> {
++  const state = randomId(16);
++  const nonce = randomId(16);
++  await store.putChallenge(state, nonce, "google", null, now + CHALLENGE_TTL_MS);
++  const q = new URLSearchParams({
++    client_id: clientId,
++    redirect_uri: `${origin}/`,
++    response_type: "id_token",
++    scope: "openid",
++    nonce,
++    state,
++    prompt: "select_account",
++  });
++  return `${GOOGLE_AUTH}?${q}`;
++}
++
++/**
++ * Google から戻った id_token を確かめ、利用者 ID を返す (だめなら null)。
++ * - 前に Google でつないだ人は、その利用者
++ * - ログイン中 (パスキーのころのセッションが残っている) でまだ Google をつないでいなければ、その利用者に Google をつなぐ (データの引き継ぎ)
++ * - どちらでもなければ、新しい利用者を作る
++ */
++export async function googleFinish(
++  store: Store,
++  input: { clientId: string; state: string; idToken: string; now: number; currentUser: string | null },
++  certs: Certs,
++): Promise<string | null> {
++  const c = await store.takeChallenge(input.state, "google", input.now);
++  if (c === null) return null;
++  const sub = await verifyIdToken(
++    input.idToken,
++    { clientId: input.clientId, nonce: c.challenge, now: input.now },
++    certs,
++  );
++  if (sub === null) return null;
++  const subject = await fingerprint(`google:${sub}`);
++  const known = await store.findGoogleUser(subject);
++  if (known !== null) return known;
++  if (input.currentUser !== null && (await store.linkGoogle(input.currentUser, subject, input.now)))
++    return input.currentUser;
++  const userId = randomId(16);
++  await store.createUserWithGoogle(userId, subject, input.now);
++  return userId;
++}
+diff --git a/src/worker/index.ts b/src/worker/index.ts
+index acaf6f1..b0a127d 100644
+--- a/src/worker/index.ts
++++ b/src/worker/index.ts
+@@ -4,22 +4,29 @@
+ //   - ログインとログアウトとアカウントの削除はここで扱い、ほかは src/worker/api.ts に、セッションから決めた利用者 ID を渡す
+ //   - 失敗の中身は外に出さない。ログには固定の文だけ (本文や利用者の情報を残さない)
+ import { handleApi, json, readJson } from "./api";
+-import { loginOptions, loginVerify, registerOptions, registerVerify } from "./auth";
+ import { Store, type DbEnv } from "./db";
++import { googleCerts, googleFinish, googleStart, localTestCerts, type Certs } from "./google";
++import { GOOGLE_CLIENT_ID } from "./google-client";
+ import { harden } from "./security";
+ import { clearCookie, currentUser, endSession, startSession } from "./session";
+ import { z } from "zod";
+ 
+ export interface Env extends DbEnv {
+   ASSETS: Fetcher;
+-  /** 本番の origin (https://<名前>.<アカウント>.workers.dev)。パスキーの rp ID と、書き込みの Origin の検査に使う */
++  /** 本番の origin (https://<名前>.<アカウント>.workers.dev)。Google から戻る先と、書き込みの Origin の検査に使う */
+   ORIGIN: string;
++  /** Google の OAuth クライアント ID (公開してよい値)。手元の確認用。なければ src/worker/google-client.ts の値 */
++  GOOGLE_CLIENT_ID?: string;
++  /** e2e だけ: テストの公開鍵 (JWKS の JSON)。ORIGIN が http://localhost: のときだけ効く (src/worker/google.ts) */
++  GOOGLE_TEST_JWKS?: string;
+ }
+ 
+-const Begin = z.object({ displayName: z.string().trim().min(1).max(40).optional() });
+ const Finish = z.object({
+-  challengeId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+-  response: z.looseObject({ id: z.string().min(1).max(1024) }),
++  state: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
++  idToken: z
++    .string()
++    .max(4096)
++    .regex(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/),
+ });
+ 
+ function withCookie(res: Response, cookie: string): Response {
+@@ -27,28 +34,37 @@ function withCookie(res: Response, cookie: string): Response {
+   return res;
+ }
+ 
+-export async function route(req: Request, env: Env, now: number): Promise<Response> {
++export async function route(
++  req: Request,
++  env: Env,
++  now: number,
++  certs: Certs = googleCerts,
++): Promise<Response> {
+   const url = new URL(req.url);
+   const path = url.pathname.slice("/api/".length);
+   if (req.method !== "GET" && req.headers.get("Origin") !== env.ORIGIN)
+     return json({ error: "origin が違う" }, 403);
+   const store = new Store(env);
+ 
+-  if (req.method === "POST" && path === "auth/register/options") {
+-    const p = Begin.safeParse(await readJson(req));
+-    if (!p.success) return json({ error: "形が違う" }, 400);
+-    return json(await registerOptions(store, env.ORIGIN, p.data.displayName ?? "{{NAME}}", now));
+-  }
+-  if (req.method === "POST" && path === "auth/login/options")
+-    return json(await loginOptions(store, env.ORIGIN, now));
+-  if (req.method === "POST" && (path === "auth/register/verify" || path === "auth/login/verify")) {
++  if (req.method === "POST" && (path === "auth/google/start" || path === "auth/google/finish")) {
++    const clientId = env.GOOGLE_CLIENT_ID ?? GOOGLE_CLIENT_ID;
++    if (clientId === "") return json({ error: "Google のログインの準備ができていない" }, 503);
++    if (path === "auth/google/start")
++      return json({ url: await googleStart(store, env.ORIGIN, clientId, now) });
+     const p = Finish.safeParse(await readJson(req));
+     if (!p.success) return json({ error: "形が違う" }, 400);
+-    const userId =
+-      path === "auth/register/verify"
+-        ? await registerVerify(store, env.ORIGIN, p.data.challengeId, p.data.response as never, now)
+-        : await loginVerify(store, env.ORIGIN, p.data.challengeId, p.data.response as never, now);
+-    if (userId === null) return json({ error: "パスキーを確かめられない" }, 401);
++    const userId = await googleFinish(
++      store,
++      {
++        clientId,
++        state: p.data.state,
++        idToken: p.data.idToken,
++        now,
++        currentUser: await currentUser(req, store, now),
++      },
++      certs,
++    );
++    if (userId === null) return json({ error: "Google でのログインを確かめられない" }, 401);
+     return withCookie(json({ ok: true }), await startSession(store, userId, now));
+   }
+   if (req.method === "POST" && path === "auth/logout")
+@@ -68,7 +84,8 @@ export default {
+   async fetch(req: Request, env: Env): Promise<Response> {
+     if (!new URL(req.url).pathname.startsWith("/api/")) return harden(await env.ASSETS.fetch(req));
+     try {
+-      return harden(await route(req, env, Date.now()), true);
++      const certs = localTestCerts(env.ORIGIN, env.GOOGLE_TEST_JWKS) ?? googleCerts;
++      return harden(await route(req, env, Date.now(), certs), true);
+     } catch {
+       console.error("api: 処理に失敗した");
+       return harden(json({ error: "失敗した" }, 500), true);
+diff --git a/tests/e2e/google-login.ts b/tests/e2e/google-login.ts
+new file mode 100644
+index 0000000..f1d9267
+--- /dev/null
++++ b/tests/e2e/google-login.ts
+@@ -0,0 +1,31 @@
++// e2e だけの「Google」(ログインは Google だけ、2026-12-09)。本物の Google には繋がない。
++// Google の画面への移動を横取りし、テストの鍵で署名した id_token を持って、すぐアプリへ戻る。
++// 鍵は playwright.config.ts が e2e のたびに作る (repo には置かない)。サーバーは ORIGIN が http://localhost: のときだけ、
++// その公開鍵 (GOOGLE_TEST_JWKS) を受け入れる (src/worker/google.ts の localTestCerts)。
++import { createSign, randomUUID } from "node:crypto";
++import type { Page } from "@playwright/test";
++
++const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
++
++/** このページの「Google でログイン」を、新しい人 (ページごとにちがう sub) として通す。 */
++export async function googleLogin(page: Page): Promise<void> {
++  const key = process.env.E2E_GOOGLE_KEY;
++  if (key === undefined) throw new Error("E2E_GOOGLE_KEY がない (playwright.config.ts が作る)");
++  const sub = randomUUID().replace(/-/g, "");
++  await page.route("https://accounts.google.com/**", async (r) => {
++    const q = new URL(r.request().url()).searchParams;
++    const now = Math.floor(Date.now() / 1000);
++    const head = b64({ alg: "RS256", kid: "e2e", typ: "JWT" });
++    const body = b64({
++      iss: "https://accounts.google.com",
++      aud: q.get("client_id"),
++      sub,
++      nonce: q.get("nonce"),
++      iat: now,
++      exp: now + 600,
++    });
++    const sig = createSign("RSA-SHA256").update(`${head}.${body}`).sign(key, "base64url");
++    const back = `${q.get("redirect_uri")}#state=${q.get("state")}&id_token=${head}.${body}.${sig}`;
++    await r.fulfill({ status: 302, headers: { location: back } });
++  });
++}
+diff --git a/tests/e2e/smoke.spec.ts b/tests/e2e/smoke.spec.ts
+index 8b6c524..5437980 100644
+--- a/tests/e2e/smoke.spec.ts
++++ b/tests/e2e/smoke.spec.ts
+@@ -1,4 +1,5 @@
+-import { expect, test, type Page } from "@playwright/test";
++import { expect, test } from "@playwright/test";
++import { googleLogin } from "./google-login";
+ 
+ // 手元 (wrangler dev) とプレビュー・本番 (BASE_URL=https://… を指定) の両方で流す
+ test("トップが開き、守りのヘッダーが付いている", async ({ page }) => {
+@@ -48,37 +49,19 @@ test("ホーム画面に追加できる (manifest とアイコン)", async ({ pa
+ 
+ test("API: ログインなしは 401、ほかのサイトからの書き込みは 403", async ({ request, baseURL }) => {
+   expect((await request.get("/api/clothes")).status()).toBe(401);
+-  const res = await request.post("/api/auth/login/options", { headers: { Origin: "https://evil.example" } });
++  const res = await request.post("/api/auth/google/start", { headers: { Origin: "https://evil.example" } });
+   expect(res.status()).toBe(403);
+-  const ok = await request.post("/api/auth/login/options", {
++  const ok = await request.post("/api/auth/google/start", {
+     headers: { Origin: new URL(baseURL ?? "").origin },
+   });
+-  expect(ok.status()).toBe(200);
++  // Google のクライアント ID がまだ入っていないプレビューでは 503 (「準備ができていない」)。どちらでも守りのヘッダーは付く
++  expect([200, 503]).toContain(ok.status());
+   expect(ok.headers()["cache-control"]).toBe("private, no-store");
+ });
+ 
+-/** Chromium の仮想の認証器 (本物の暗号でパスキーを作る)。 */
+-async function authenticator(page: Page) {
+-  const cdp = await page.context().newCDPSession(page);
+-  await cdp.send("WebAuthn.enable");
+-  await cdp.send("WebAuthn.addVirtualAuthenticator", {
+-    options: {
+-      protocol: "ctap2",
+-      transport: "internal",
+-      hasResidentKey: true,
+-      hasUserVerification: true,
+-      isUserVerified: true,
+-      automaticPresenceSimulation: true,
+-    },
+-  });
+-}
+-
+-test("パスキーで始め、ログアウトし、もう一度ログインできる。アカウントを消せる", async ({
+-  page,
+-  baseURL,
+-}) => {
++test("Google で始め、ログアウトし、もう一度ログインできる。アカウントを消せる", async ({ page, baseURL }) => {
+   test.skip(baseURL?.startsWith("https://") === true, "本番・プレビューにはアカウントを作らない");
+-  await authenticator(page);
++  await googleLogin(page);
+   await page.route("https://api.open-meteo.com/**", (r) =>
+     r.fulfill({
+       json: {
+@@ -92,7 +75,7 @@ test("パスキーで始め、ログアウトし、もう一度ログインで
+     }),
+   );
+   await page.goto("./");
+-  await page.getByRole("button", { name: "はじめる" }).click();
++  await page.getByRole("button", { name: "Google ではじめる" }).click();
+   await expect(page.getByRole("region", { name: "クローゼット" })).toBeVisible();
+   await expect(page.getByTestId("weather")).toHaveText("16℃ / 8℃・湿度 60%・雨 0mm");
+   const cookies = await page.context().cookies();
+@@ -101,13 +84,13 @@ test("パスキーで始め、ログアウトし、もう一度ログインで
+   expect(sid?.sameSite).toBe("Strict");
+ 
+   await page.getByRole("button", { name: "ログアウト" }).click();
+-  await expect(page.getByRole("button", { name: "パスキーでログイン" })).toBeVisible();
+-  await page.getByRole("button", { name: "パスキーでログイン" }).click();
++  await expect(page.getByRole("button", { name: "Google ではじめる" })).toBeVisible();
++  await page.getByRole("button", { name: "Google ではじめる" }).click();
+   await expect(page.getByRole("region", { name: "クローゼット" })).toBeVisible();
+ 
+   page.once("dialog", (d) => d.accept());
+   await page.getByRole("button", { name: "アカウントと全データを消す" }).click();
+-  await expect(page.getByRole("button", { name: "はじめる" })).toBeVisible();
+-  await page.getByRole("button", { name: "パスキーでログイン" }).click();
+-  await expect(page.getByRole("alert")).toBeVisible(); // 消したアカウントには入れない
++  await expect(page.getByRole("button", { name: "Google ではじめる" })).toBeVisible();
++  // 消したあとに同じ Google で入ると、新しい空のアカウント (前のデータは戻らない)
++  expect((await page.context().cookies()).find((c) => c.name === "__Host-sid")).toBeUndefined();
+ });
+diff --git a/tests/unit/app.test.tsx b/tests/unit/app.test.tsx
+index f98fa43..e5d0ae8 100644
+--- a/tests/unit/app.test.tsx
++++ b/tests/unit/app.test.tsx
+@@ -3,8 +3,8 @@ import { act } from "react";
+ import { createRoot } from "react-dom/client";
+ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+ 
+-const pk = vi.hoisted(() => ({ register: vi.fn(), login: vi.fn() }));
+-vi.mock("../../src/passkey", () => pk);
++const pk = vi.hoisted(() => ({ startGoogle: vi.fn(), finishGoogle: vi.fn(async () => false) }));
++vi.mock("../../src/google", () => pk);
+ const sh = vi.hoisted(() => ({ shrinkPhoto: vi.fn() }));
+ vi.mock("../../src/shrink", () => sh);
+ 
+@@ -104,34 +104,44 @@ describe("ログインの前", () => {
+     routes.me = () => [401, { error: "ログインしていない" }];
+   });
+ 
+-  test("目標と、パスキーで始める・ログインのボタン", async () => {
++  test("目標と、Google ではじめるのボタンだけ (パスキーはない)", async () => {
+     const el = await render();
+-    expect(el.querySelector("h1")?.textContent).toBe("{{NAME}}");
+-    // prettier-ignore
+-    expect(el.querySelector('[data-testid="goal"]')?.textContent).toBe("{{GOAL}}");
+-    expect(button(el, "はじめる")).toBeDefined();
+-    expect(button(el, "パスキーでログイン")).toBeDefined();
++    expect(el.querySelector('[data-testid="goal"]')).not.toBeNull();
++    expect(button(el, "Google ではじめる")).toBeDefined();
++    expect(el.textContent).not.toContain("パスキー");
+   });
+ 
+-  test("はじめる: 名前を聞かず、アプリの名前でパスキーを作り、入る", async () => {
+-    pk.register.mockResolvedValue(undefined);
++  test("Google ではじめる: Google の画面へ移る。押しているあいだは押せない", async () => {
++    pk.startGoogle.mockReturnValueOnce(new Promise(() => {}));
+     const el = await render();
+-    expect(el.querySelector("main input")).toBeNull();
+-    routes.me = () => [200, { signedIn: true }];
+-    await click(button(el, "はじめる"));
+-    expect(pk.register).toHaveBeenCalledWith("{{NAME}}");
+-    expect(el.querySelector('section[aria-label="クローゼット"]')).not.toBeNull();
++    await click(button(el, "Google ではじめる"));
++    expect(pk.startGoogle).toHaveBeenCalledTimes(1);
++    expect(button(el, "Google ではじめる")?.disabled).toBe(true);
+   });
+ 
+-  test("ログインに失敗すれば理由を出す", async () => {
+-    pk.login.mockRejectedValue(new Error("パスキーを確かめられない"));
++  test("Google の画面へ移れなければ理由を出す", async () => {
++    pk.startGoogle.mockRejectedValueOnce(new Error("Google のログインの準備ができていない"));
+     const el = await render();
+-    await click(button(el, "パスキーでログイン"));
+-    expect(el.querySelector('[role="alert"]')?.textContent).toBe("パスキーを確かめられない");
+-    pk.login.mockRejectedValue("文字");
+-    await click(button(el, "パスキーでログイン"));
++    await click(button(el, "Google ではじめる"));
++    expect(el.querySelector('[role="alert"]')?.textContent).toBe("Google のログインの準備ができていない");
++    pk.startGoogle.mockRejectedValueOnce("文字");
++    await click(button(el, "Google ではじめる"));
+     expect(el.querySelector('[role="alert"]')?.textContent).toBe("失敗した");
+   });
++
++  test("Google から戻ったら先にログインを済ませる。失敗したら理由を出す", async () => {
++    pk.finishGoogle.mockImplementationOnce(async () => {
++      routes.me = () => [200, { signedIn: true }];
++      return true;
++    });
++    await render();
++    expect(pk.finishGoogle).toHaveBeenCalled();
++    document.body.replaceChildren();
++    routes.me = () => [401, { error: "x" }];
++    pk.finishGoogle.mockRejectedValueOnce(new Error("Google でのログインを確かめられない"));
++    const el = await render();
++    expect(el.querySelector('[role="alert"]')?.textContent).toBe("Google でのログインを確かめられない");
++  });
+ });
+ 
+ describe("ログインのあと", () => {
+@@ -238,7 +248,7 @@ describe("ログインのあと", () => {
+   test("途中でセッションが切れたら、ログインの前に戻る。ほかの失敗は理由を出す", async () => {
+     routes.clothes = () => [401, { error: "ログインしていない" }];
+     let el = await render();
+-    expect(button(el, "はじめる")).toBeDefined();
++    expect(button(el, "Google ではじめる")).toBeDefined();
+     document.body.replaceChildren();
+     routes.clothes = () => [500, { error: "失敗した" }];
+     el = await render();
+@@ -249,12 +259,12 @@ describe("ログインのあと", () => {
+     let el = await render();
+     await click(button(el, "ログアウト"));
+     expect(calls).toContain("POST auth/logout");
+-    expect(button(el, "はじめる")).toBeDefined();
++    expect(button(el, "Google ではじめる")).toBeDefined();
+     document.body.replaceChildren();
+     routes["auth/logout"] = () => [500, { error: "x" }];
+     el = await render();
+     await click(button(el, "ログアウト"));
+-    expect(button(el, "はじめる")).toBeDefined();
++    expect(button(el, "Google ではじめる")).toBeDefined();
+   });
+ 
+   test("アカウントを消す: 確かめてから消して戻る。やめれば消さない", async () => {
+@@ -271,12 +281,12 @@ describe("ログインのあと", () => {
+     );
+     await click(button(el, "アカウントと全データを消す"));
+     expect(calls).toContain("DELETE account");
+-    expect(button(el, "はじめる")).toBeDefined();
++    expect(button(el, "Google ではじめる")).toBeDefined();
+     document.body.replaceChildren();
+     routes.account = () => [500, { error: "x" }];
+     el = await render();
+     await click(button(el, "アカウントと全データを消す"));
+-    expect(button(el, "はじめる")).toBeDefined();
++    expect(button(el, "Google ではじめる")).toBeDefined();
+   });
+ 
+   test("書き出しのリンクと、種類の名前", async () => {
+diff --git a/tests/unit/auth.test.ts b/tests/unit/auth.test.ts
+deleted file mode 100644
+index 4986707..0000000
+--- a/tests/unit/auth.test.ts
++++ /dev/null
+@@ -1,198 +0,0 @@
+-// パスキーの確かめ (暗号) は @simplewebauthn/server に任せる。ここでは、その前後 (問題・利用者・パスキーの扱い) を確かめる。
+-// 本物の暗号を通す確かめは e2e (Chromium の仮想の認証器) が受け持つ。
+-import { beforeEach, describe, expect, test, vi } from "vitest";
+-
+-const sw = vi.hoisted(() => ({
+-  generateRegistrationOptions: vi.fn(),
+-  generateAuthenticationOptions: vi.fn(),
+-  verifyRegistrationResponse: vi.fn(),
+-  verifyAuthenticationResponse: vi.fn(),
+-}));
+-vi.mock("@simplewebauthn/server", () => sw);
+-
+-import {
+-  CHALLENGE_TTL_MS,
+-  loginOptions,
+-  loginVerify,
+-  registerOptions,
+-  registerVerify,
+-  RP_NAME,
+-  rpId,
+-} from "../../src/worker/auth";
+-import { Store } from "../../src/worker/db";
+-import { fakeEnv } from "./fake-d1";
+-
+-const NOW = 1_800_000_000_000;
+-const ORIGIN = "https://closet.example.workers.dev";
+-const reg = { id: "cred-1" } as never;
+-
+-let store: Store;
+-let d1: ReturnType<typeof fakeEnv>["d1"];
+-beforeEach(() => {
+-  vi.resetAllMocks();
+-  const f = fakeEnv();
+-  d1 = f.d1;
+-  store = new Store(f.env);
+-  sw.generateRegistrationOptions.mockResolvedValue({ challenge: "reg-chal" });
+-  sw.generateAuthenticationOptions.mockResolvedValue({ challenge: "login-chal" });
+-});
+-
+-test("問題は 5 分、rp の名前はアプリの名前", () => {
+-  expect(CHALLENGE_TTL_MS).toBe(300_000);
+-  expect(RP_NAME).toBe("{{NAME}}");
+-});
+-
+-test("rp ID は origin のホスト名", () => {
+-  expect(rpId(ORIGIN)).toBe("closet.example.workers.dev");
+-  expect(rpId("http://localhost:8787")).toBe("localhost");
+-});
+-
+-describe("登録", () => {
+-  test("options: 表示名は options に入れるだけで、問題と仮の利用者 ID を 5 分置く", async () => {
+-    const r = await registerOptions(store, ORIGIN, "わたし", NOW);
+-    const arg = sw.generateRegistrationOptions.mock.calls[0]?.[0];
+-    expect(arg).toMatchObject({
+-      rpName: RP_NAME,
+-      rpID: "closet.example.workers.dev",
+-      userName: "わたし",
+-      attestationType: "none",
+-      authenticatorSelection: { residentKey: "required", userVerification: "preferred" },
+-    });
+-    const rows = d1.rows("SELECT * FROM challenges") as {
+-      id: string;
+-      challenge: string;
+-      purpose: string;
+-      pending_user: string;
+-      expires_at: number;
+-    }[];
+-    expect(rows).toHaveLength(1);
+-    expect(rows[0]).toMatchObject({
+-      id: r.challengeId,
+-      challenge: "reg-chal",
+-      purpose: "register",
+-      expires_at: NOW + CHALLENGE_TTL_MS,
+-    });
+-    expect(new TextDecoder().decode(arg.userID)).toBe(rows[0]?.pending_user);
+-    expect(rows[0]?.pending_user).toMatch(/^[A-Za-z0-9_-]{22}$/);
+-    expect(JSON.stringify(d1.rows("SELECT * FROM users"))).not.toContain("わたし");
+-    expect(r.options).toEqual({ challenge: "reg-chal" });
+-  });
+-
+-  test("verify: 確かめられたら利用者とパスキーを作り、利用者 ID を返す", async () => {
+-    const { challengeId } = await registerOptions(store, ORIGIN, "x", NOW);
+-    sw.verifyRegistrationResponse.mockResolvedValue({
+-      verified: true,
+-      registrationInfo: {
+-        credential: { id: "cred-1", publicKey: new Uint8Array([7]), counter: 3, transports: ["hybrid"] },
+-      },
+-    });
+-    const user = await registerVerify(store, ORIGIN, challengeId, reg, NOW + 1);
+-    expect(sw.verifyRegistrationResponse.mock.calls[0]?.[0]).toEqual({
+-      response: reg,
+-      expectedChallenge: "reg-chal",
+-      expectedOrigin: ORIGIN,
+-      expectedRPID: "closet.example.workers.dev",
+-      requireUserVerification: false,
+-    });
+-    expect(user).toMatch(/^[A-Za-z0-9_-]{22}$/);
+-    expect(await store.findPasskey("cred-1")).toEqual({
+-      userId: user,
+-      publicKey: new Uint8Array([7]),
+-      counter: 3,
+-      transports: ["hybrid"],
+-    });
+-    // 問題は 1 回だけ
+-    expect(await registerVerify(store, ORIGIN, challengeId, reg, NOW + 1)).toBeNull();
+-  });
+-
+-  test("verify: つなぎ方が分からなければ空", async () => {
+-    const { challengeId } = await registerOptions(store, ORIGIN, "x", NOW);
+-    sw.verifyRegistrationResponse.mockResolvedValue({
+-      verified: true,
+-      registrationInfo: { credential: { id: "cred-2", publicKey: new Uint8Array([7]), counter: 0 } },
+-    });
+-    await registerVerify(store, ORIGIN, challengeId, reg, NOW);
+-    expect((await store.findPasskey("cred-2"))?.transports).toEqual([]);
+-  });
+-
+-  test("verify: 問題がない・期限切れ・ログインの問題・確かめられない・例外なら null で、何も作らない", async () => {
+-    expect(await registerVerify(store, ORIGIN, "none", reg, NOW)).toBeNull();
+-    const a = await registerOptions(store, ORIGIN, "x", NOW);
+-    expect(await registerVerify(store, ORIGIN, a.challengeId, reg, NOW + CHALLENGE_TTL_MS)).toBeNull();
+-    const l = await loginOptions(store, ORIGIN, NOW);
+-    expect(await registerVerify(store, ORIGIN, l.challengeId, reg, NOW)).toBeNull();
+-    const b = await registerOptions(store, ORIGIN, "x", NOW);
+-    sw.verifyRegistrationResponse.mockResolvedValue({ verified: false });
+-    expect(await registerVerify(store, ORIGIN, b.challengeId, reg, NOW)).toBeNull();
+-    const c = await registerOptions(store, ORIGIN, "x", NOW);
+-    sw.verifyRegistrationResponse.mockRejectedValue(new Error("bad"));
+-    expect(await registerVerify(store, ORIGIN, c.challengeId, reg, NOW)).toBeNull();
+-    expect(d1.rows("SELECT * FROM users")).toHaveLength(0);
+-  });
+-
+-  test("verify: 仮の利用者のない問題 (壊れた行) なら null", async () => {
+-    await store.putChallenge("odd", "c", "register", null, NOW + 10);
+-    expect(await registerVerify(store, ORIGIN, "odd", reg, NOW)).toBeNull();
+-    expect(sw.verifyRegistrationResponse).not.toHaveBeenCalled();
+-  });
+-});
+-
+-describe("ログイン", () => {
+-  async function withUser() {
+-    await store.createUserWithPasskey(
+-      "u1",
+-      "cred-1",
+-      { publicKey: new Uint8Array([5]), counter: 2, transports: ["internal"] },
+-      NOW,
+-    );
+-  }
+-
+-  test("options: 利用者を決めない (端末のパスキーから選ぶ) 問題を 5 分置く", async () => {
+-    const r = await loginOptions(store, ORIGIN, NOW);
+-    expect(sw.generateAuthenticationOptions).toHaveBeenCalledWith({
+-      rpID: "closet.example.workers.dev",
+-      userVerification: "preferred",
+-    });
+-    expect(
+-      d1.rows("SELECT purpose, pending_user, expires_at FROM challenges WHERE id = ?", r.challengeId),
+-    ).toEqual([{ purpose: "login", pending_user: null, expires_at: NOW + CHALLENGE_TTL_MS }]);
+-  });
+-
+-  test("verify: 確かめられたら回数を進め、利用者 ID を返す", async () => {
+-    await withUser();
+-    const { challengeId } = await loginOptions(store, ORIGIN, NOW);
+-    sw.verifyAuthenticationResponse.mockResolvedValue({
+-      verified: true,
+-      authenticationInfo: { newCounter: 3 },
+-    });
+-    expect(await loginVerify(store, ORIGIN, challengeId, reg, NOW)).toBe("u1");
+-    expect(sw.verifyAuthenticationResponse.mock.calls[0]?.[0]).toEqual({
+-      response: reg,
+-      expectedChallenge: "login-chal",
+-      expectedOrigin: ORIGIN,
+-      expectedRPID: "closet.example.workers.dev",
+-      credential: { id: "cred-1", publicKey: new Uint8Array([5]), counter: 2, transports: ["internal"] },
+-      requireUserVerification: false,
+-    });
+-    expect((await store.findPasskey("cred-1"))?.counter).toBe(3);
+-  });
+-
+-  test("verify: 問題がない・知らないパスキー・確かめられない・例外なら null で、回数は変わらない", async () => {
+-    await withUser();
+-    expect(await loginVerify(store, ORIGIN, "none", reg, NOW)).toBeNull();
+-    const a = await loginOptions(store, ORIGIN, NOW);
+-    expect(await loginVerify(store, ORIGIN, a.challengeId, { id: "other" } as never, NOW)).toBeNull();
+-    const b = await loginOptions(store, ORIGIN, NOW);
+-    sw.verifyAuthenticationResponse.mockResolvedValue({
+-      verified: false,
+-      authenticationInfo: { newCounter: 9 },
+-    });
+-    expect(await loginVerify(store, ORIGIN, b.challengeId, reg, NOW)).toBeNull();
+-    const c = await loginOptions(store, ORIGIN, NOW);
+-    sw.verifyAuthenticationResponse.mockRejectedValue(new Error("bad"));
+-    expect(await loginVerify(store, ORIGIN, c.challengeId, reg, NOW)).toBeNull();
+-    const r = await registerOptions(store, ORIGIN, "x", NOW);
+-    expect(await loginVerify(store, ORIGIN, r.challengeId, reg, NOW)).toBeNull(); // 登録の問題は使えない
+-    expect((await store.findPasskey("cred-1"))?.counter).toBe(2);
+-  });
+-});
+diff --git a/tests/unit/client.test.ts b/tests/unit/client.test.ts
+index bf92dc8..4840674 100644
+--- a/tests/unit/client.test.ts
++++ b/tests/unit/client.test.ts
+@@ -1,11 +1,8 @@
+ import { afterEach, describe, expect, test, vi } from "vitest";
+ 
+-const browser = vi.hoisted(() => ({ startRegistration: vi.fn(), startAuthentication: vi.fn() }));
+-vi.mock("@simplewebauthn/browser", () => browser);
+-
+ import { z } from "zod";
+ import { api, ApiError, call } from "../../src/client";
+-import { login, register } from "../../src/passkey";
++import { finishGoogle, startGoogle } from "../../src/google";
+ 
+ afterEach(() => {
+   vi.unstubAllGlobals();
+@@ -105,69 +102,67 @@ describe("api", () => {
+   });
+ });
+ 
+-describe("passkey", () => {
+-  test("登録: options を受け取り、端末で作り、確かめに送る", async () => {
+-    const f = stubFetch([200, { challengeId: "c1", options: { challenge: "x" } }], [200, { ok: true }]);
+-    browser.startRegistration.mockResolvedValue({ id: "cred" });
+-    await register("わたし");
+-    expect(browser.startRegistration).toHaveBeenCalledWith({ optionsJSON: { challenge: "x" } });
+-    expect(JSON.parse((f.mock.calls[0] as unknown as [string, { body: string }])[1].body)).toEqual({
+-      displayName: "わたし",
+-    });
+-    expect(JSON.parse((f.mock.calls[1] as unknown as [string, { body: string }])[1].body)).toEqual({
+-      challengeId: "c1",
+-      response: { id: "cred" },
+-    });
++describe("google", () => {
++  const loc = (hash: string) => ({ hash, pathname: "/", search: "?a=1" });
++  test("はじめる: サーバーから Google の URL をもらい、そこへ移る", async () => {
++    const f = stubFetch([200, { url: "https://accounts.example/auth?x=1" }]);
++    const go = vi.fn();
++    await startGoogle(go);
++    expect(go).toHaveBeenCalledWith("https://accounts.example/auth?x=1");
++    const [url, init] = f.mock.calls[0] as unknown as [string, { method: string; body?: string }];
++    expect([url, init.method, init.body]).toEqual(["/api/auth/google/start", "POST", undefined]);
+   });
+-  test("ログイン: options を受け取り、端末で選び、確かめに送る", async () => {
+-    const f = stubFetch([200, { challengeId: "c2", options: { challenge: "y" } }], [200, { ok: true }]);
+-    browser.startAuthentication.mockResolvedValue({ id: "cred" });
+-    await login();
+-    expect(browser.startAuthentication).toHaveBeenCalledWith({ optionsJSON: { challenge: "y" } });
+-    expect((f.mock.calls[0] as unknown as [string])[0]).toBe("/api/auth/login/options");
+-    expect((f.mock.calls[1] as unknown as [string])[0]).toBe("/api/auth/login/verify");
++  test("はじめる: https でない URL・準備ができていなければ移らない", async () => {
++    const go = vi.fn();
++    stubFetch([200, { url: "javascript:alert(1)" }]);
++    await expect(startGoogle(go)).rejects.toThrow();
++    stubFetch([503, { error: "Google のログインの準備ができていない" }]);
++    await expect(startGoogle(go)).rejects.toThrow("Google のログインの準備ができていない");
++    expect(go).not.toHaveBeenCalled();
+   });
+-  test("送る道・方法・本文 (登録とログイン)", async () => {
+-    const f = stubFetch(
+-      [200, { challengeId: "c1", options: { challenge: "x" } }],
+-      [200, { ok: true }],
+-      [200, { challengeId: "c2", options: { challenge: "y" } }],
+-      [200, { ok: true }],
+-    );
+-    browser.startRegistration.mockResolvedValue({ id: "r" });
+-    browser.startAuthentication.mockResolvedValue({ id: "a" });
+-    await register("n");
+-    await login();
+-    const sent = f.mock.calls.map((c) => {
+-      const [url, init] = c as unknown as [string, { method: string; body?: string }];
+-      return [url, init.method, init.body === undefined ? undefined : JSON.parse(init.body)];
+-    });
+-    expect(sent).toEqual([
+-      ["/api/auth/register/options", "POST", { displayName: "n" }],
+-      ["/api/auth/register/verify", "POST", { challengeId: "c1", response: { id: "r" } }],
+-      ["/api/auth/login/options", "POST", undefined],
+-      ["/api/auth/login/verify", "POST", { challengeId: "c2", response: { id: "a" } }],
++  test("はじめる: 既定は今の画面を Google へ移す", async () => {
++    stubFetch([200, { url: "https://accounts.example/auth" }]);
++    const assign = vi.fn();
++    vi.stubGlobal("window", { location: { assign } });
++    await startGoogle();
++    expect(assign).toHaveBeenCalledWith("https://accounts.example/auth");
++  });
++  test("戻り: id_token と state をサーバーに渡し、URL から消す", async () => {
++    const f = stubFetch([200, { ok: true }]);
++    const hist = { replaceState: vi.fn() };
++    expect(await finishGoogle(loc("#state=s1&id_token=a.b.c"), hist)).toBe(true);
++    expect(hist.replaceState).toHaveBeenCalledWith(null, "", "/?a=1");
++    const [url, init] = f.mock.calls[0] as unknown as [string, { method: string; body: string }];
++    expect([url, init.method, JSON.parse(init.body)]).toEqual([
++      "/api/auth/google/finish",
++      "POST",
++      { state: "s1", idToken: "a.b.c" },
+     ]);
+   });
+-  test("options に問題がない・確かめの答えが ok でなければ止まる", async () => {
+-    stubFetch([200, { challengeId: "c", options: {} }]);
+-    await expect(login()).rejects.toThrow();
+-    expect(browser.startAuthentication).not.toHaveBeenCalled();
+-    stubFetch([200, { challengeId: "c", options: { challenge: "y" } }], [200, { ok: false }]);
+-    browser.startAuthentication.mockResolvedValue({ id: "a" });
+-    await expect(login()).rejects.toThrow();
+-    stubFetch([200, { challengeId: "c", options: { challenge: "y" } }], [200, { ok: false }]);
+-    browser.startRegistration.mockResolvedValue({ id: "r" });
+-    await expect(register("n")).rejects.toThrow();
+-    stubFetch([200, { ok: false }]);
+-    await expect(api.logout()).rejects.toThrow();
++  test("戻りでなければ何もしない (既定は今の画面の URL)", async () => {
++    const f = stubFetch();
++    const hist = { replaceState: vi.fn() };
++    expect(await finishGoogle(loc(""), hist)).toBe(false);
++    expect(await finishGoogle(loc("#top"), hist)).toBe(false);
++    vi.stubGlobal("window", { location: loc(""), history: hist });
++    expect(await finishGoogle()).toBe(false);
++    expect(hist.replaceState).not.toHaveBeenCalled();
++    expect(f).not.toHaveBeenCalled();
+   });
+-  test("確かめられなければ ApiError", async () => {
+-    stubFetch(
+-      [200, { challengeId: "c2", options: { challenge: "y" } }],
+-      [401, { error: "パスキーを確かめられない" }],
++  test("やめた (error)・state がない・確かめられなければ例外。URL からは消す", async () => {
++    const hist = { replaceState: vi.fn() };
++    await expect(finishGoogle(loc("#error=access_denied&state=s"), hist)).rejects.toThrow(
++      "Google でのログインをやめた",
++    );
++    await expect(finishGoogle(loc("#id_token=a.b.c"), hist)).rejects.toThrow("Google でのログインをやめた");
++    stubFetch([401, { error: "Google でのログインを確かめられない" }]);
++    await expect(finishGoogle(loc("#state=s&id_token=a.b.c"), hist)).rejects.toThrow(
++      "Google でのログインを確かめられない",
+     );
+-    browser.startAuthentication.mockResolvedValue({ id: "cred" });
+-    await expect(login()).rejects.toThrow("パスキーを確かめられない");
++    stubFetch([200, { ok: false }]);
++    await expect(finishGoogle(loc("#state=s&id_token=a.b.c"), hist)).rejects.toThrow();
++    expect(hist.replaceState).toHaveBeenCalledTimes(4);
++    stubFetch([200, { ok: false }]);
++    await expect(api.logout()).rejects.toThrow();
+   });
+ });
+diff --git a/tests/unit/db.test.ts b/tests/unit/db.test.ts
+index 7769300..75a2b81 100644
+--- a/tests/unit/db.test.ts
++++ b/tests/unit/db.test.ts
+@@ -5,7 +5,6 @@ import { fakeEnv } from "./fake-d1";
+ import { runs } from "./fc";
+ 
+ const NOW = 1_800_000_000_000;
+-const KEY = { publicKey: new Uint8Array([1, 2, 3]), counter: 0, transports: ["internal"] };
+ 
+ async function setup(...users: string[]) {
+   return setupWith(true, ...users);
+@@ -14,7 +13,7 @@ async function setup(...users: string[]) {
+ async function setupWith(foreignKeys: boolean, ...users: string[]) {
+   const { d1, env } = fakeEnv(foreignKeys);
+   const s = new Store(env);
+-  for (const u of users) await s.createUserWithPasskey(u, `cred-${u}`, KEY, NOW);
++  for (const u of users) await s.createUserWithGoogle(u, `subject-${u}`, NOW);
+   return { d1, s };
+ }
+ 
+@@ -72,21 +71,13 @@ describe("ログインの問題 (challenge)", () => {
+   });
+ });
+ 
+-describe("パスキー", () => {
+-  test("ID から持ち主・公開鍵・回数・つなぎ方を引き、回数は持ち主のものだけ変わる", async () => {
++describe("Google", () => {
++  test("指紋から持ち主を引く。知らない指紋は null。つなげるのは、まだ Google のない人に 1 つだけ", async () => {
+     const { s } = await setup("a", "b");
+-    const k = await s.findPasskey("cred-a");
+-    expect(k).toEqual({
+-      userId: "a",
+-      publicKey: new Uint8Array([1, 2, 3]),
+-      counter: 0,
+-      transports: ["internal"],
+-    });
+-    await s.updateCounter("b", "cred-a", 9); // 持ち主でなければ変わらない
+-    expect((await s.findPasskey("cred-a"))?.counter).toBe(0);
+-    await s.updateCounter("a", "cred-a", 9);
+-    expect((await s.findPasskey("cred-a"))?.counter).toBe(9);
+-    expect(await s.findPasskey("nope")).toBeNull();
++    expect(await s.findGoogleUser("subject-a")).toBe("a");
++    expect(await s.findGoogleUser("nope")).toBeNull();
++    expect(await s.linkGoogle("a", "subject-a2", NOW)).toBe(false);
++    expect(await s.linkGoogle("ghost", "subject-g", NOW)).toBe(false);
+   });
+ });
+ 
+@@ -222,7 +213,7 @@ describe("服とコーデ", () => {
+       await s.putLogin(u, `h${u}`, NOW + 1, NOW);
+     }
+     await s.deleteUser("a");
+-    for (const t of ["users", "passkeys", "logins", "clothes", "outfits", "outfit_items"]) {
++    for (const t of ["users", "google_logins", "logins", "clothes", "outfits", "outfit_items"]) {
+       const col = t === "users" ? "id" : "user_id";
+       expect(d1.rows(`SELECT * FROM ${t} WHERE ${col} = 'a'`)).toHaveLength(0);
+       expect(d1.rows(`SELECT * FROM ${t} WHERE ${col} = 'b'`)).toHaveLength(1);
+diff --git a/tests/unit/google-key.ts b/tests/unit/google-key.ts
+new file mode 100644
+index 0000000..fcdb848
+--- /dev/null
++++ b/tests/unit/google-key.ts
+@@ -0,0 +1,55 @@
++// テスト用の「Google」: RSA の鍵を作り、id_token に署名する。本物の Google には繋がない。
++import { vi } from "vitest";
++import { GOOGLE_CERTS, type Jwk } from "../../src/worker/google";
++
++export const CLIENT_ID = "test-client.apps.googleusercontent.com";
++
++const pair = (await crypto.subtle.generateKey(
++  {
++    name: "RSASSA-PKCS1-v1_5",
++    modulusLength: 2048,
++    publicExponent: new Uint8Array([1, 0, 1]),
++    hash: "SHA-256",
++  },
++  true,
++  ["sign", "verify"],
++)) as CryptoKeyPair;
++const pub = (await crypto.subtle.exportKey("jwk", pair.publicKey)) as JsonWebKey;
++export const KID = "test-kid";
++export const JWK: Jwk = { kid: KID, kty: "RSA", n: pub.n as string, e: pub.e as string };
++
++const b64 = (bytes: Uint8Array) =>
++  btoa(String.fromCharCode(...bytes))
++    .replace(/\+/g, "-")
++    .replace(/\//g, "_")
++    .replace(/=+$/, "");
++const enc = (v: unknown) => b64(new TextEncoder().encode(JSON.stringify(v)));
++
++/** 署名した id_token。claims は既定 (iss・aud・exp・iat) に上書きする。 */
++export async function mint(
++  claims: Record<string, unknown>,
++  header: Record<string, unknown> = {},
++  nowMs = Date.now(),
++) {
++  const h = enc({ alg: "RS256", kid: KID, typ: "JWT", ...header });
++  const p = enc({
++    iss: "https://accounts.google.com",
++    aud: CLIENT_ID,
++    iat: Math.floor(nowMs / 1000),
++    exp: Math.floor(nowMs / 1000) + 3600,
++    ...claims,
++  });
++  const sig = new Uint8Array(
++    await crypto.subtle.sign("RSASSA-PKCS1-v1_5", pair.privateKey, new TextEncoder().encode(`${h}.${p}`)),
++  );
++  return `${h}.${p}.${b64(sig)}`;
++}
++
++/** fetch を差し替え、Google の公開鍵の URL にだけテストの鍵を返す。 */
++export function stubGoogleCerts() {
++  const f = vi.fn(async (url: string) =>
++    url === GOOGLE_CERTS ? Response.json({ keys: [JWK] }) : new Response("no", { status: 404 }),
++  );
++  vi.stubGlobal("fetch", f);
++  return f;
++}
+diff --git a/tests/unit/google.test.ts b/tests/unit/google.test.ts
+new file mode 100644
+index 0000000..96322fd
+--- /dev/null
++++ b/tests/unit/google.test.ts
+@@ -0,0 +1,125 @@
++// Google の id_token を確かめるところ (署名・iss・aud・exp・iat・nonce・sub) と、公開鍵の読み方。
++import { afterEach, describe, expect, test, vi } from "vitest";
++import { GOOGLE_CERTS, googleCerts, localTestCerts, verifyIdToken, type Jwk } from "../../src/worker/google";
++import { CLIENT_ID, JWK, KID, mint, stubGoogleCerts } from "./google-key";
++
++const NOW = Date.now();
++const expect_ = { clientId: CLIENT_ID, nonce: "n1", now: NOW };
++const certs = async () => [JWK];
++
++afterEach(() => {
++  vi.unstubAllGlobals();
++});
++
++describe("verifyIdToken", () => {
++  test("正しい id_token なら sub", async () => {
++    expect(await verifyIdToken(await mint({ sub: "123", nonce: "n1" }), expect_, certs)).toBe("123");
++    const old = await mint({ sub: "123", nonce: "n1", iss: "accounts.google.com" });
++    expect(await verifyIdToken(old, expect_, certs)).toBe("123");
++  });
++
++  test("中身が 1 つでも違えば null", async () => {
++    const s = NOW / 1000;
++    for (const claims of [
++      { iss: "https://evil.example" },
++      { iss: 1 },
++      { aud: "other-client" },
++      { aud: [CLIENT_ID] },
++      { exp: s - 301 },
++      { exp: "later" },
++      { iat: s + 301 },
++      { iat: undefined },
++      { nonce: "n2" },
++      { sub: undefined },
++      { sub: 123 },
++      { sub: "" },
++      { sub: "a b" },
++      { sub: "x".repeat(256) },
++    ])
++      expect(
++        await verifyIdToken(await mint({ sub: "1", nonce: "n1", ...claims }), expect_, certs),
++        JSON.stringify(claims),
++      ).toBeNull();
++  });
++
++  test("時計のずれは 5 分まで許す", async () => {
++    const s = Math.floor(NOW / 1000);
++    expect(
++      await verifyIdToken(await mint({ sub: "1", nonce: "n1", exp: s - 299, iat: s + 299 }), expect_, certs),
++    ).toBe("1");
++  });
++
++  test("署名・鍵・形が違えば null", async () => {
++    const good = await mint({ sub: "1", nonce: "n1" });
++    const [h, p, sig] = good.split(".") as [string, string, string];
++    const other = (await mint({ sub: "2", nonce: "n1" })).split(".")[1] as string;
++    for (const t of [
++      `${h}.${other}.${sig}`, // 中身を差し替えた
++      `${h}.${p}.${sig.slice(0, -4)}AAAA`, // 署名が違う
++      `${h}.${p}`,
++      `${h}.${p}.${sig}.x`,
++      `e30.${p}.${sig}`, // alg・kid がない
++      `${h}.bm90IGpzb24.${sig}`, // 中身が JSON でない
++      `${h}.WzFd.${sig}`, // 中身が配列
++      `${h}.bnVsbA.${sig}`, // 中身が null
++      await mint({ sub: "1", nonce: "n1" }, { alg: "HS256" }),
++      await mint({ sub: "1", nonce: "n1" }, { kid: 1 }),
++      await mint({ sub: "1", nonce: "n1" }, { kid: "unknown" }),
++    ])
++      expect(await verifyIdToken(t, expect_, certs), t.slice(0, 40)).toBeNull();
++    const badKey: Jwk = { ...JWK, n: "AQAB" };
++    expect(await verifyIdToken(good, expect_, async () => [badKey])).toBeNull();
++    const broken: Jwk = { ...JWK, kty: "EC" };
++    expect(await verifyIdToken(good, expect_, async () => [broken])).toBeNull();
++  });
++
++  test("知らない kid なら 1 回だけ読み直す (Google の鍵の入れ替え)", async () => {
++    const calls: boolean[] = [];
++    const rotating = async (fresh: boolean) => {
++      calls.push(fresh);
++      return fresh ? [JWK] : [{ ...JWK, kid: "old" }];
++    };
++    expect(await verifyIdToken(await mint({ sub: "1", nonce: "n1" }), expect_, rotating)).toBe("1");
++    expect(calls).toEqual([false, true]);
++    calls.length = 0;
++    expect(
++      await verifyIdToken(
++        await mint({ sub: "1", nonce: "n1" }),
++        expect_,
++        async (f) => (calls.push(f), [JWK]),
++      ),
++    ).toBe("1");
++    expect(calls).toEqual([false]);
++  });
++});
++
++describe("googleCerts", () => {
++  test("Google の公開鍵を読み、1 時間は覚える。fresh なら読み直す。読めなければ例外", async () => {
++    const f = stubGoogleCerts();
++    expect((await googleCerts(true))[0]?.kid).toBe(KID);
++    expect(await googleCerts(false)).toEqual([JWK]);
++    expect(f).toHaveBeenCalledTimes(1);
++    expect(f).toHaveBeenCalledWith(GOOGLE_CERTS);
++    vi.useFakeTimers({ now: Date.now() + 3_600_001 });
++    await googleCerts(false);
++    expect(f).toHaveBeenCalledTimes(2);
++    vi.useRealTimers();
++    vi.stubGlobal("fetch", async () => new Response("no", { status: 500 }));
++    await expect(googleCerts(true)).rejects.toThrow("公開鍵を読めない");
++  });
++});
++
++describe("localTestCerts (e2e だけ)", () => {
++  const jwks = JSON.stringify({ keys: [JWK] });
++  test("ORIGIN が http://localhost: のときだけ、テストの鍵を使う", async () => {
++    expect(await (localTestCerts("http://localhost:8787", jwks) as () => Promise<Jwk[]>)()).toEqual([JWK]);
++    for (const [origin, v] of [
++      ["https://yume-nikki.wakuwaku-factory.workers.dev", jwks],
++      ["http://localhost.evil.example", jwks],
++      ["http://127.0.0.1:8787", jwks],
++      ["http://localhost:8787", undefined],
++      ["http://localhost:8787", ""],
++    ] as const)
++      expect(localTestCerts(origin, v), origin).toBeNull();
++  });
++});
+diff --git a/tests/unit/routes.test.ts b/tests/unit/routes.test.ts
+index c893d55..c1febd4 100644
+--- a/tests/unit/routes.test.ts
++++ b/tests/unit/routes.test.ts
+@@ -1,13 +1,6 @@
+ // API の道と答えの形を細かく確かめる (ミューテーションで見つけた抜けを埋める)。
+-import { beforeEach, describe, expect, test, vi } from "vitest";
+-
+-const sw = vi.hoisted(() => ({
+-  generateRegistrationOptions: vi.fn(async (o: unknown) => ({ challenge: "c", o })),
+-  generateAuthenticationOptions: vi.fn(async () => ({ challenge: "c" })),
+-  verifyRegistrationResponse: vi.fn(),
+-  verifyAuthenticationResponse: vi.fn(),
+-}));
+-vi.mock("@simplewebauthn/server", () => sw);
++import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
++import { CLIENT_ID, mint, stubGoogleCerts } from "./google-key";
+ 
+ import { DEFAULT_OUTFITS, MAX_PHOTO_BASE64, routeKey } from "../../src/worker/api";
+ import worker, { type Env } from "../../src/worker/index";
+@@ -21,12 +14,16 @@ let d1: ReturnType<typeof fakeEnv>["d1"];
+ beforeEach(() => {
+   const f = fakeEnv();
+   d1 = f.d1;
+-  env = { ...f.env, ORIGIN, ASSETS: { fetch: async () => new Response("asset") } as unknown as Fetcher };
+-  let n = 0;
+-  sw.verifyRegistrationResponse.mockImplementation(async () => ({
+-    verified: true,
+-    registrationInfo: { credential: { id: `cred-${++n}`, publicKey: new Uint8Array([1]), counter: 0 } },
+-  }));
++  env = {
++    ...f.env,
++    ORIGIN,
++    GOOGLE_CLIENT_ID: CLIENT_ID,
++    ASSETS: { fetch: async () => new Response("asset") } as unknown as Fetcher,
++  };
++  stubGoogleCerts();
++});
++afterEach(() => {
++  vi.unstubAllGlobals();
+ });
+ 
+ type Opts = { body?: unknown; cookie?: string; origin?: string | null; type?: string };
+@@ -41,10 +38,13 @@ async function call(method: string, path: string, opts: Opts = {}) {
+   return { res, body: (await res.json()) as Record<string, unknown> };
+ }
+ 
+-async function signUp(displayName = "わたし"): Promise<string> {
+-  const o = await call("POST", "/api/auth/register/options", { body: { displayName } });
+-  const v = await call("POST", "/api/auth/register/verify", {
+-    body: { challengeId: o.body.challengeId, response: { id: "x" } },
++let subs = 0;
++
++async function signUp(sub = `sub-${++subs}`): Promise<string> {
++  const s = await call("POST", "/api/auth/google/start");
++  const q = new URL(s.body.url as string).searchParams;
++  const v = await call("POST", "/api/auth/google/finish", {
++    body: { state: q.get("state"), idToken: await mint({ sub, nonce: q.get("nonce") }) },
+   });
+   expect(v.body).toEqual({ ok: true });
+   return (v.res.headers.get("Set-Cookie") as string).split(";")[0] as string;
+@@ -191,26 +191,15 @@ describe("道と答えの形", () => {
+   test("GET は Origin がなくても通る (読むだけ)。ログインの道は POST だけ", async () => {
+     const cookie = await signUp();
+     expect((await call("GET", "/api/me", { cookie, origin: null })).body).toEqual({ signedIn: true });
+-    for (const p of [
+-      "auth/register/options",
+-      "auth/login/options",
+-      "auth/register/verify",
+-      "auth/login/verify",
+-      "auth/logout",
+-    ]) {
++    for (const p of ["auth/google/start", "auth/google/finish", "auth/logout"]) {
+       expect((await call("GET", `/api/${p}`)).res.status, p).toBe(401);
+     }
+   });
+ 
+-  test("ログイン・ログアウトの答えは {ok: true}。表示名は前後の空白を落とし、空なら「形が違う」", async () => {
+-    const cookie = await signUp(" わたし ");
+-    expect((sw.generateRegistrationOptions.mock.calls as unknown[][]).at(-1)?.[0]).toMatchObject({
+-      userName: "わたし",
+-    });
++  test("ログイン・ログアウトの答えは {ok: true}。形が違えば「形が違う」", async () => {
++    const cookie = await signUp();
+     expect((await call("POST", "/api/auth/logout", { cookie })).body).toEqual({ ok: true });
+-    const blank = await call("POST", "/api/auth/register/options", { body: { displayName: "   " } });
+-    expect(blank.body).toEqual({ error: "形が違う" });
+-    expect((await call("POST", "/api/auth/login/verify", { body: {} })).body).toEqual({ error: "形が違う" });
++    expect((await call("POST", "/api/auth/google/finish", { body: {} })).body).toEqual({ error: "形が違う" });
+   });
+ 
+   test("アカウントを消すのは DELETE だけ", async () => {
+diff --git a/tests/unit/session.test.ts b/tests/unit/session.test.ts
+index 88a5c17..b1e1e91 100644
+--- a/tests/unit/session.test.ts
++++ b/tests/unit/session.test.ts
+@@ -21,12 +21,7 @@ const SID = "A".repeat(43);
+ async function setup() {
+   const { d1, env } = fakeEnv();
+   const s = new Store(env);
+-  await s.createUserWithPasskey(
+-    "u",
+-    "cred",
+-    { publicKey: new Uint8Array([1]), counter: 0, transports: [] },
+-    NOW,
+-  );
++  await s.createUserWithGoogle("u", "subject-u", NOW);
+   return { d1, s };
+ }
+ 
+diff --git a/tests/unit/worker.test.ts b/tests/unit/worker.test.ts
+index 68e296b..a984fc6 100644
+--- a/tests/unit/worker.test.ts
++++ b/tests/unit/worker.test.ts
+@@ -1,13 +1,6 @@
+-// Worker の入口と API を、通しで確かめる (D1 はテスト用の SQLite、パスキーの暗号は差し替え)。
+-import { beforeEach, describe, expect, test, vi } from "vitest";
+-
+-const sw = vi.hoisted(() => ({
+-  generateRegistrationOptions: vi.fn(async () => ({ challenge: "c" })),
+-  generateAuthenticationOptions: vi.fn(async () => ({ challenge: "c" })),
+-  verifyRegistrationResponse: vi.fn(),
+-  verifyAuthenticationResponse: vi.fn(),
+-}));
+-vi.mock("@simplewebauthn/server", () => sw);
++// Worker の入口と API を、通しで確かめる (D1 はテスト用の SQLite、Google の公開鍵はテストの鍵に差し替え)。
++import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
++import { CLIENT_ID, mint, stubGoogleCerts } from "./google-key";
+ 
+ import { MAX_BODY_BYTES, readJson } from "../../src/worker/api";
+ import { LIMITS } from "../../src/worker/db";
+@@ -25,21 +18,15 @@ beforeEach(() => {
+   env = {
+     ...f.env,
+     ORIGIN,
++    GOOGLE_CLIENT_ID: CLIENT_ID,
+     ASSETS: {
+       fetch: async (r: Request) => new Response(`asset ${new URL(r.url).pathname}`),
+     } as unknown as Fetcher,
+   };
+-  let n = 0;
+-  sw.verifyRegistrationResponse.mockImplementation(async () => ({
+-    verified: true,
+-    registrationInfo: {
+-      credential: { id: `cred-${++n}`, publicKey: new Uint8Array([1]), counter: 0, transports: [] },
+-    },
+-  }));
+-  sw.verifyAuthenticationResponse.mockResolvedValue({
+-    verified: true,
+-    authenticationInfo: { newCounter: 1 },
+-  });
++  stubGoogleCerts();
++});
++afterEach(() => {
++  vi.unstubAllGlobals();
+ });
+ 
+ function req(
+@@ -68,12 +55,23 @@ async function call(method: string, path: string, opts: Parameters<typeof req>[2
+   return { res, body: (await res.json()) as Record<string, unknown> };
+ }
+ 
+-/** 登録してログインした Cookie を返す。 */
+-async function signUp(): Promise<string> {
+-  const o = await call("POST", "/api/auth/register/options", { body: { displayName: "わたし" } });
+-  const v = await call("POST", "/api/auth/register/verify", {
+-    body: { challengeId: o.body.challengeId, response: { id: "x" } },
++let subs = 0;
++
++/** Google から戻った id_token を渡すところまで。 */
++async function googleIn(sub: string, cookie?: string) {
++  const s = await call("POST", "/api/auth/google/start", cookie === undefined ? {} : { cookie });
++  const q = new URL(s.body.url as string).searchParams;
++  const idToken = await mint({ sub, nonce: q.get("nonce") });
++  return call("POST", "/api/auth/google/finish", {
++    body: { state: q.get("state"), idToken },
++    ...(cookie === undefined ? {} : { cookie }),
+   });
++}
++
++/** Google で入った Cookie を返す (sub を変えれば別の人)。 */
++async function signUp(sub = `sub-${++subs}`): Promise<string> {
++  const v = await googleIn(sub);
++  expect(v.body).toEqual({ ok: true });
+   return (v.res.headers.get("Set-Cookie") as string).split(";")[0] as string;
+ }
+ 
+@@ -91,11 +89,11 @@ describe("入口", () => {
+ 
+   test("GET 以外は Origin が同じときだけ (ないとき・違うときは 403)", async () => {
+     for (const origin of [null, "https://evil.example", "http://closet.example.workers.dev"]) {
+-      const { res, body } = await call("POST", "/api/auth/login/options", { origin });
++      const { res, body } = await call("POST", "/api/auth/google/start", { origin });
+       expect(res.status).toBe(403);
+       expect(body).toEqual({ error: "origin が違う" });
+     }
+-    expect((await call("POST", "/api/auth/login/options")).res.status).toBe(200);
++    expect((await call("POST", "/api/auth/google/start")).res.status).toBe(200);
+   });
+ 
+   test("ログインしていなければ 401 で、Cookie を消す", async () => {
+@@ -131,62 +129,97 @@ describe("入口", () => {
+   });
+ });
+ 
+-describe("ログイン", () => {
+-  test("登録すると、セッションの Cookie が付き、me が通る。表示名は保存しない", async () => {
+-    const cookie = await signUp();
++describe("ログイン (Google だけ)", () => {
++  test("Google で入ると、セッションの Cookie が付き、me が通る。sub はそのまま残さない", async () => {
++    const cookie = await signUp("google-sub-1");
+     expect(cookie).toMatch(/^__Host-sid=[A-Za-z0-9_-]{43}$/);
+     expect((await call("GET", "/api/me", { cookie })).body).toEqual({ signedIn: true });
+-    expect(JSON.stringify(d1.rows("SELECT * FROM users"))).not.toContain("わたし");
+-    expect((sw.generateRegistrationOptions.mock.calls as unknown[][])[0]?.[0]).toMatchObject({
+-      userName: "わたし",
+-    });
++    expect(JSON.stringify(d1.rows("SELECT * FROM google_logins"))).not.toContain("google-sub-1");
++    expect(d1.rows("SELECT * FROM google_logins")).toHaveLength(1);
+   });
+ 
+-  test("表示名がなければアプリの名前", async () => {
+-    await call("POST", "/api/auth/register/options", { body: {} });
+-    expect((sw.generateRegistrationOptions.mock.calls as unknown[][]).at(-1)?.[0]).toMatchObject({
+-      userName: "{{NAME}}",
++  test("start は Google の URL (openid だけ・戻り先は ORIGIN の /・nonce と state)", async () => {
++    const { body } = await call("POST", "/api/auth/google/start");
++    const u = new URL(body.url as string);
++    expect(`${u.origin}${u.pathname}`).toBe("https://accounts.google.com/o/oauth2/v2/auth");
++    expect(Object.fromEntries(u.searchParams)).toMatchObject({
++      client_id: CLIENT_ID,
++      redirect_uri: `${ORIGIN}/`,
++      response_type: "id_token",
++      scope: "openid",
++      prompt: "select_account",
+     });
++    expect(u.searchParams.get("nonce")).toMatch(/^[A-Za-z0-9_-]{22}$/);
++    expect(u.searchParams.get("state")).toMatch(/^[A-Za-z0-9_-]{22}$/);
+   });
+ 
+-  test("ログインすると新しいセッション。ログアウトで消える", async () => {
+-    await signUp();
+-    const o = await call("POST", "/api/auth/login/options");
+-    const v = await call("POST", "/api/auth/login/verify", {
+-      body: { challengeId: o.body.challengeId, response: { id: "cred-1" } },
+-    });
+-    expect(v.res.status).toBe(200);
+-    const cookie = (v.res.headers.get("Set-Cookie") as string).split(";")[0] as string;
+-    expect((await call("GET", "/api/me", { cookie })).res.status).toBe(200);
+-    const out = await call("POST", "/api/auth/logout", { cookie });
++  test("同じ Google ならいつも同じ人。ログアウトで消える", async () => {
++    const a = await signUp("same");
++    const out = await call("POST", "/api/auth/logout", { cookie: a });
+     expect(out.res.headers.get("Set-Cookie")).toContain("Max-Age=0");
+-    expect((await call("GET", "/api/me", { cookie })).res.status).toBe(401);
++    expect((await call("GET", "/api/me", { cookie: a })).body).not.toEqual({ signedIn: true });
++    const b = await signUp("same");
++    expect(b).not.toBe(a);
++    expect(d1.rows("SELECT * FROM users")).toHaveLength(1);
+   });
+ 
+-  test("確かめられなければ 401、形が違えば 400", async () => {
+-    const o = await call("POST", "/api/auth/login/options");
+-    const bad = await call("POST", "/api/auth/login/verify", {
+-      body: { challengeId: o.body.challengeId, response: { id: "nope" } },
++  test("パスキーのころのセッションが残っていれば、その人に Google をつなぐ (引き継ぎ)。2 つ目の Google はつながない", async () => {
++    const old = await signUp("first");
++    d1.db.exec("DELETE FROM google_logins"); // パスキーのころの人 (Google がつながっていない) にする
++    const v = await googleIn("second", old);
++    expect(v.body).toEqual({ ok: true });
++    expect(d1.rows("SELECT * FROM users")).toHaveLength(1);
++    const again = await googleIn("third", old);
++    expect(again.body).toEqual({ ok: true });
++    expect(d1.rows("SELECT * FROM users")).toHaveLength(2);
++  });
++
++  test("確かめられなければ 401 (Cookie なし)。state は 1 回だけ。形が違えば 400", async () => {
++    const s = await call("POST", "/api/auth/google/start");
++    const q = new URL(s.body.url as string).searchParams;
++    const wrongNonce = await call("POST", "/api/auth/google/finish", {
++      body: { state: q.get("state"), idToken: await mint({ sub: "x", nonce: "other" }) },
++    });
++    expect(wrongNonce.res.status).toBe(401);
++    expect(wrongNonce.body).toEqual({ error: "Google でのログインを確かめられない" });
++    expect(wrongNonce.res.headers.get("Set-Cookie")).toBeNull();
++    const reuse = await call("POST", "/api/auth/google/finish", {
++      body: { state: q.get("state"), idToken: await mint({ sub: "x", nonce: q.get("nonce") }) },
+     });
+-    expect(bad.res.status).toBe(401);
+-    expect(bad.body).toEqual({ error: "パスキーを確かめられない" });
+-    expect(bad.res.headers.get("Set-Cookie")).toBeNull();
++    expect(reuse.res.status).toBe(401);
+     for (const body of [
+       {},
+-      { challengeId: "a/b", response: { id: "x" } },
+-      { challengeId: "a", response: {} },
+-      { challengeId: "a", response: { id: "" } },
+-    ]) {
+-      expect((await call("POST", "/api/auth/register/verify", { body })).res.status).toBe(400);
+-    }
+-    expect(
+-      (await call("POST", "/api/auth/register/options", { body: { displayName: "x".repeat(41) } })).res
+-        .status,
+-    ).toBe(400);
++      { state: "a/b", idToken: "a.b.c" },
++      { state: "a", idToken: "a.b" },
++      { state: "a", idToken: `a.b.${"c".repeat(4096)}` },
++    ])
++      expect((await call("POST", "/api/auth/google/finish", { body })).res.status).toBe(400);
+     expect(
+-      (await call("POST", "/api/auth/register/options", { body: "{", type: "application/json" })).res.status,
++      (await call("POST", "/api/auth/google/finish", { body: "{", type: "application/json" })).res.status,
+     ).toBe(400);
+   });
++
++  test("クライアント ID がなければ 503 (準備ができていない)", async () => {
++    for (const id of [undefined, ""]) {
++      env.GOOGLE_CLIENT_ID = id;
++      for (const p of ["start", "finish"]) {
++        const { res, body } = await call("POST", `/api/auth/google/${p}`);
++        expect(res.status).toBe(503);
++        expect(body).toEqual({ error: "Google のログインの準備ができていない" });
++      }
++    }
++  });
++
++  test("パスキーの道はもうない", async () => {
++    const cookie = await signUp();
++    for (const p of [
++      "auth/register/options",
++      "auth/login/options",
++      "auth/register/verify",
++      "auth/login/verify",
++    ])
++      expect((await call("POST", `/api/${p}`, { cookie, body: {} })).res.status, p).toBe(404);
++  });
+ });
+ 
+ describe("服とコーデ", () => {
+@@ -384,7 +417,7 @@ describe("服とコーデ", () => {
+     const del = await call("DELETE", "/api/account", { cookie });
+     expect(del.body).toEqual({ ok: true });
+     expect(del.res.headers.get("Set-Cookie")).toContain("Max-Age=0");
+-    for (const t of ["users", "passkeys", "logins", "clothes"])
++    for (const t of ["users", "google_logins", "logins", "clothes"])
+       expect(d1.rows(`SELECT * FROM ${t}`)).toHaveLength(0);
+   });
+ 
+diff --git a/wk.json b/wk.json
+index 785ec92..681eee5 100644
+--- a/wk.json
++++ b/wk.json
+@@ -69,7 +69,7 @@
+   ],
+   "protected": [
+     "src/worker/security.ts",
+-    "src/worker/auth.ts",
++    "src/worker/google.ts",
+     "src/worker/session.ts",
+     "src/worker/db.ts",
+     "src/worker/photo.ts",
+diff --git a/wrangler.jsonc b/wrangler.jsonc
+index 417b667..46bd0ec 100644
+--- a/wrangler.jsonc
++++ b/wrangler.jsonc
+@@ -12,7 +12,7 @@
+     "run_worker_first": true,
+   },
+   "d1_databases": [{ "binding": "DB", "database_name": "{{NAME}}", "database_id": "local", "migrations_dir": "migrations" }],
+-  // パスキーは IP では使えないので、手元は localhost
++  // Google の戻り先 (Google Cloud に登録する redirect URI) に合わせて、手元は localhost
+   "vars": { "ORIGIN": "http://localhost:8787" },
+   "observability": { "enabled": false },
+   "workers_dev": true,
