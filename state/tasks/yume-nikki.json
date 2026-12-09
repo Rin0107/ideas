@@ -5269,6 +5269,133 @@
       ],
       "plan": "2026-12-08"
     },
+    "275": {
+      "issue": 275,
+      "title": "[security] 数字のあいだの記号・句読点 (·•∙‧ など) で区切った電話番号も止める",
+      "branch": "wk/t275",
+      "tests": {
+        "tests/unit/plan/v0.11-00-pii-dots.test.ts": "bd7adbe603ca37969937be0cbb65f40cefdaccfd73dbc50ee316450493640be2"
+      },
+      "paths": [
+        "src/pii.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "記号で区切った電話番号を止める",
+          "run": "npx vitest run tests/unit/plan/v0.11-00-pii-dots.test.ts"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-09"
+    },
+    "276": {
+      "issue": 276,
+      "title": "[security] 漢数字と読み (ゼロ・キュー・ハチ) の電話番号も止める",
+      "branch": "wk/t276",
+      "tests": {
+        "tests/unit/plan/v0.11-01-pii-kanji.test.ts": "dbea1db09f87cfda9f7f7c3e19225e8e9fdc493e87d090cf0e68a3e6ab7d0b3a"
+      },
+      "paths": [
+        "src/pii.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "漢数字・読みの電話番号を止める",
+          "run": "npx vitest run tests/unit/plan/v0.11-01-pii-kanji.test.ts"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        275
+      ],
+      "plan": "2026-12-09"
+    },
+    "277": {
+      "issue": 277,
+      "title": "公開で残したら、書く画面の公開範囲を「自分だけ」に戻す",
+      "branch": "wk/t277",
+      "tests": {
+        "tests/unit/plan/v0.11-02-write-private-default.test.tsx": "478f03d579bf9edb0d5f40842d24ffdf90b5568bd4eeb29aa3e0cdfc92e1cec8"
+      },
+      "paths": [
+        "src/Write.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "残したら自分だけに戻る",
+          "run": "npx vitest run tests/unit/plan/v0.11-02-write-private-default.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-09"
+    },
+    "278": {
+      "issue": 278,
+      "title": "見本の夢に「何分前」の時刻を付ける",
+      "branch": "wk/t278",
+      "tests": {
+        "tests/unit/plan/v0.11-03-sample-time.test.tsx": "9543689b7eb8540b7fe93b5ac8c1a60ddc05ee1d481ade90356831cda8ef77c9"
+      },
+      "paths": [
+        "src/samples.ts",
+        "src/Feed.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "見本に時刻",
+          "run": "npx vitest run tests/unit/plan/v0.11-03-sample-time.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-09"
+    },
+    "279": {
+      "issue": 279,
+      "title": "見本の札をカードから外し、並びの上に「見本の夢」の見出しを 1 つ置く",
+      "branch": "wk/t279",
+      "tests": {
+        "tests/unit/plan/v0.11-04-samples-head.test.tsx": "ee57be702d4bc3fe1a316dac1c35d6ef1d9e715f73557b8779b237dd352cf465"
+      },
+      "paths": [
+        "src/Feed.tsx",
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/plan/v0.7-00-feed-samples.test.tsx",
+        "tests/unit/plan/v0.10-02-sample-names.test.tsx",
+        "tests/unit/plan/v0.10-03-sample-badge.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "見本の見出し",
+          "run": "npx vitest run tests/unit/plan/v0.11-04-samples-head.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        278
+      ],
+      "plan": "2026-12-09"
+    },
     "28": {
       "issue": 28,
       "title": "ホームに追加したときの名前・色と、安全な範囲 (manifest・index.html・.tabs)",
@@ -5297,6 +5424,273 @@
       ],
       "plan": "2026-11-27"
     },
+    "280": {
+      "issue": 280,
+      "title": "見本の夢に押したスタンプを端末に残し、開き直しても消えないようにする",
+      "branch": "wk/t280",
+      "tests": {
+        "tests/unit/plan/v0.11-05-sample-stamps-kept.test.tsx": "2fb916a75114a7c9bd2992a4fbdd6d555ba6167ffbb64bb7ad7c1214c24305fd"
+      },
+      "paths": [
+        "src/samples.ts",
+        "src/Feed.tsx",
+        "DATA.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "見本のスタンプが残る",
+          "run": "npx vitest run tests/unit/plan/v0.11-05-sample-stamps-kept.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        279
+      ],
+      "plan": "2026-12-09"
+    },
+    "281": {
+      "issue": 281,
+      "title": "下のタブの下敷きを空そのもの (--bg を画面に固定) にして、本文が透けず空も切らない",
+      "branch": "wk/t281",
+      "tests": {
+        "tests/unit/plan/v0.11-06-tabs-sky.test.ts": "31ae1dac07478fc3871fa5867bf9c91370a9b359789c6cc74e38ba42f2d0986c"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md",
+        "tests/unit/plan/v0.10-04-tabs-underlay.test.ts"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "タブの下敷きは空",
+          "run": "npx vitest run tests/unit/plan/v0.11-06-tabs-sky.test.ts"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-09"
+    },
+    "282": {
+      "issue": 282,
+      "title": "ユーザー名を変える欄を、入力欄と「保存」の 1 行にし、断りは枠なしの小さな字にする",
+      "branch": "wk/t282",
+      "tests": {
+        "tests/unit/plan/v0.11-07-handle-inline.test.tsx": "9fa3252afbf60da9bdabd66539c818468ddcc1135331aa43482822cd04cd9777"
+      },
+      "paths": [
+        "src/Account.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "ユーザー名の欄は 1 行",
+          "run": "npx vitest run tests/unit/plan/v0.11-07-handle-inline.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-09"
+    },
+    "283": {
+      "issue": 283,
+      "title": "シートの中を左寄せにする (規約・ポリシーの箇条書きが中央寄せにならない)",
+      "branch": "wk/t283",
+      "tests": {
+        "tests/unit/plan/v0.11-08-sheet-left.test.ts": "1f32c422f7f51d471615a96966357ca5eb0d0fd05ca9d9b877a15a89dd7c4dcd"
+      },
+      "paths": [
+        "src/style.css"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "シートは左寄せ",
+          "run": "npx vitest run tests/unit/plan/v0.11-08-sheet-left.test.ts"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-09"
+    },
+    "284": {
+      "issue": 284,
+      "title": "サーバーの断りの文を、画面に出す前に「です・ます」に直す (polite)",
+      "branch": "wk/t284",
+      "tests": {
+        "tests/unit/plan/v0.11-09-polite-errors.test.ts": "b7f3a8e4308e1817ec26fa7044d94cf6e496128f6f3ba729558ce814dbe71368"
+      },
+      "paths": [
+        "src/client.ts",
+        "tests/unit/plan/v0.1-11-write.test.tsx",
+        "tests/unit/plan/v0.1-19-handle-ui.test.tsx",
+        "tests/unit/app.test.tsx",
+        "tests/unit/client.test.ts",
+        "tests/unit/plan/v0.7-03-diary-notfound.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "断りは です・ます",
+          "run": "npx vitest run tests/unit/plan/v0.11-09-polite-errors.test.ts"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-09"
+    },
+    "285": {
+      "issue": 285,
+      "title": "日記のカードの日付を、今月なら「26日」だけにする",
+      "branch": "wk/t285",
+      "tests": {
+        "tests/unit/plan/v0.11-10-diary-day.test.tsx": "e3ec65c839dc0867cb2798ef8cabc8083cb85c9477b563ba772634ffc175d423"
+      },
+      "paths": [
+        "src/Diary.tsx",
+        "src/EditSheet.tsx",
+        "tests/unit/plan/v0.1-12-diary.test.tsx",
+        "tests/unit/plan/v0.7-11-diary-card.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "今月は日だけ",
+          "run": "npx vitest run tests/unit/plan/v0.11-10-diary-day.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-09"
+    },
+    "286": {
+      "issue": 286,
+      "title": "スタンプを押したら「あなたのほかに N 人」と一言出す",
+      "branch": "wk/t286",
+      "tests": {
+        "tests/unit/plan/v0.11-11-stamp-echo.test.tsx": "fb50ff8b2341236b5015ff00c2dbfb9926e6dc7cf082e24839c0be41f33cecb2"
+      },
+      "paths": [
+        "src/Feed.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "押したら一言",
+          "run": "npx vitest run tests/unit/plan/v0.11-11-stamp-echo.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        280
+      ],
+      "plan": "2026-12-09"
+    },
+    "287": {
+      "issue": 287,
+      "title": "残したあと「日記で見る」/「みんなの夢で見る」のボタンで行き先に移れるようにする",
+      "branch": "wk/t287",
+      "tests": {
+        "tests/unit/plan/v0.11-12-after-save.test.tsx": "f4d7df3199e7b83200cb84a62aac2c944e4d89d123041d97426542b031b65a2a"
+      },
+      "paths": [
+        "src/Write.tsx",
+        "src/Home.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "残したら行き先へ",
+          "run": "npx vitest run tests/unit/plan/v0.11-12-after-save.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        277
+      ],
+      "plan": "2026-12-09"
+    },
+    "288": {
+      "issue": 288,
+      "title": "書きかけの夢を、タブを行き来しても消さない (メモリの中だけ)",
+      "branch": "wk/t288",
+      "tests": {
+        "tests/unit/plan/v0.11-13-draft-kept.test.tsx": "432929b4de4dadba56e218e372d2b77b30e4561747e717e510671c70233ac8a8"
+      },
+      "paths": [
+        "src/Write.tsx",
+        "src/Home.tsx",
+        "tests/unit/app.test.tsx",
+        "tests/unit/main.test.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "書きかけが残る",
+          "run": "npx vitest run tests/unit/plan/v0.11-13-draft-kept.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        287
+      ],
+      "plan": "2026-12-09"
+    },
+    "289": {
+      "issue": 289,
+      "title": "上限の 500 字に近づいたら「あと N 字」を出す",
+      "branch": "wk/t289",
+      "tests": {
+        "tests/unit/plan/v0.11-14-chars-left.test.tsx": "21a95e9b9f326092de0b6a783c210079dea7174ae51fbb7521bf6f702426de69"
+      },
+      "paths": [
+        "src/Write.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "残りの字数",
+          "run": "npx vitest run tests/unit/plan/v0.11-14-chars-left.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        288
+      ],
+      "plan": "2026-12-09"
+    },
     "29": {
       "issue": 29,
       "title": "ホーム画面のアイコン: 夜明け前の空と月 (180・192・512px)",
@@ -5323,6 +5717,138 @@
         }
       ],
       "plan": "2026-11-27"
+    },
+    "290": {
+      "issue": 290,
+      "title": "残せたら焦点を書く欄に戻し、続けて次の夢を書けるようにする",
+      "branch": "wk/t290",
+      "tests": {
+        "tests/unit/plan/v0.11-15-focus-after-save.test.tsx": "f2f360ba619d4f32ceeb1274ecf98c06d5341367a94c37f5b9de6eff668fab5b"
+      },
+      "paths": [
+        "src/Write.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "残したら書く欄へ",
+          "run": "npx vitest run tests/unit/plan/v0.11-15-focus-after-save.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        289
+      ],
+      "plan": "2026-12-09"
+    },
+    "291": {
+      "issue": 291,
+      "title": "日記で探した言葉を本文の中で \u003cmark\u003e で示す",
+      "branch": "wk/t291",
+      "tests": {
+        "tests/unit/plan/v0.11-16-search-mark.test.tsx": "faccc7fa2dec20c29ebdaa102f433d81c38ba0e13021574fa776bf17290f5415"
+      },
+      "paths": [
+        "src/Diary.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "探した言葉の印",
+          "run": "npx vitest run tests/unit/plan/v0.11-16-search-mark.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        285
+      ],
+      "plan": "2026-12-09"
+    },
+    "292": {
+      "issue": 292,
+      "title": "みんなの夢の読み込み中に、カードの形の空の札を 3 枚並べる",
+      "branch": "wk/t292",
+      "tests": {
+        "tests/unit/plan/v0.11-17-feed-loading.test.tsx": "8c7bece68449a050a90c594557bf662ebafc8da532ffd68a8f2f3fcb526bd4da"
+      },
+      "paths": [
+        "src/Feed.tsx",
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "読み込み中の札",
+          "run": "npx vitest run tests/unit/plan/v0.11-17-feed-loading.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        286
+      ],
+      "plan": "2026-12-09"
+    },
+    "293": {
+      "issue": 293,
+      "title": "みんなの夢の中の自分の夢に、小さな「自分」の印を出す",
+      "branch": "wk/t293",
+      "tests": {
+        "tests/unit/plan/v0.11-18-own-mark.test.tsx": "6270885ca12c6cd4069d5bc4ba03ebfa8a35832a874502f27fd6e2b6a31f6865"
+      },
+      "paths": [
+        "src/Feed.tsx"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "自分の夢の印",
+          "run": "npx vitest run tests/unit/plan/v0.11-18-own-mark.test.tsx"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "after": [
+        292
+      ],
+      "plan": "2026-12-09"
+    },
+    "294": {
+      "issue": 294,
+      "title": "カードの本文で改行をそのまま出し、長い語は折り返す",
+      "branch": "wk/t294",
+      "tests": {
+        "tests/unit/plan/v0.11-19-line-breaks.test.ts": "3571733418ded1cb65ffb674f4252b4620984613e834ac816176209a1dad95a5"
+      },
+      "paths": [
+        "src/style.css",
+        "docs/design-system.md"
+      ],
+      "setup": "npm ci",
+      "checks": [
+        {
+          "name": "改行と折り返し",
+          "run": "npx vitest run tests/unit/plan/v0.11-19-line-breaks.test.ts"
+        },
+        {
+          "name": "全体",
+          "run": "npm run verify"
+        }
+      ],
+      "plan": "2026-12-09"
     },
     "30": {
       "issue": 30,

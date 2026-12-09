@@ -320,19 +320,18 @@
     {
       "idea": "00503-yume-nikki",
       "repo": "Rin0107/yume-nikki",
-      "status": "evaluating",
+      "status": "iterating",
       "stack": "web-db",
       "started": "2026-11-27",
-      "milestone": "v0.10",
-      "iteration": 9,
+      "milestone": "v0.11",
+      "iteration": 10,
       "ticks": {
         "total": 139,
         "phase": 0
       },
       "url": "https://yume-nikki.wakuwaku-factory.workers.dev/",
       "preview": "https://yume-nikki.wakuwaku-factory.workers.dev/",
-      "verdict": "iterate",
-      "planned": "2026-12-08",
+      "planned": "2026-12-09",
       "history": [
         {
           "date": "2026-11-27",
@@ -448,6 +447,11 @@
           "date": "2026-12-09",
           "event": "evaluated",
           "note": "iterate: 主力のアプリなので drop にせず磨き続ける (体験の核が本番で動かない)"
+        },
+        {
+          "date": "2026-12-09",
+          "event": "planned",
+          "note": "v0.11: [security] 記号・漢数字・読みで区切った電話番号も止めたうえで、みんなの夢の見本は札なしで「何分前」とともに流れ、押したスタンプは開き直しても残り、「あなたのほかに N 人」で同じ夢を見た人がいると分かる。書く画面は残すたびに自分だけに戻り、そのまま日記・みんなの夢へ移れる。タブは空に溶け、シート・ユーザー名・日付・断りの文まで案 D にそろえる (task 20 件)"
         }
       ]
     },
