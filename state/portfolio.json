@@ -650,7 +650,7 @@
     {
       "idea": "00506-kanarazu-hitori",
       "repo": "Rin0107/kanarazu-hitori",
-      "status": "iterating",
+      "status": "paused",
       "stack": "web-db",
       "started": "2026-11-28",
       "milestone": "v0.4",
@@ -662,6 +662,7 @@
       "url": "https://kanarazu-hitori.wakuwaku-factory.workers.dev/",
       "preview": "https://kanarazu-hitori.wakuwaku-factory.workers.dev/",
       "planned": "2026-11-30",
+      "paused_from": "iterating",
       "history": [
         {
           "date": "2026-11-28",
@@ -702,6 +703,11 @@
           "date": "2026-11-30",
           "event": "planned",
           "note": "v0.4: 「自分の作品」で何人に届いたかと絵文字の数が本番で見え、届いた作品を見て返す交換が一巡する。展示室のデザインシステムの上に、はじめ・同意・出す・設定の画面をそろえる (task 24 件)"
+        },
+        {
+          "date": "2026-12-10",
+          "event": "paused",
+          "note": "持ち主: 興味がなくなったのでやめる (2026-12-10)"
         }
       ]
     }
