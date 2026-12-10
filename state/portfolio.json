@@ -566,7 +566,7 @@
     {
       "idea": "00505-ippyou-kudasai",
       "repo": "Rin0107/ippyou-kudasai",
-      "status": "iterating",
+      "status": "paused",
       "stack": "web-db",
       "started": "2026-11-28",
       "milestone": "v0.6",
@@ -578,6 +578,7 @@
       "url": "https://ippyou-kudasai.wakuwaku-factory.workers.dev/",
       "preview": "https://ippyou-kudasai.wakuwaku-factory.workers.dev/",
       "planned": "2026-12-06",
+      "paused_from": "iterating",
       "history": [
         {
           "date": "2026-11-28",
@@ -638,6 +639,11 @@
           "date": "2026-12-07",
           "event": "planned",
           "note": "v0.6: 聞いた人の側を見本 (案 C カード) の部品にそろえ、マイページを開いたままで票が増えていくのが見える。結果のシートはタブの上で閉じられ、聞く・設定・空の画面も同じ部品で、最後まで答えても行き止まりにならない (task 21 件)"
+        },
+        {
+          "date": "2026-12-10",
+          "event": "paused",
+          "note": "持ち主: 興味がなくなったのでやめる (2026-12-10)"
         }
       ]
     },
