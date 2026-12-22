@@ -62,7 +62,9 @@ var denyRules = []rule{
 	r(`\b(wrangler|vercel|supabase)\b[^|;&]*(--plan|\bupgrade\b|\bpro\b)`, "有料プランへの操作は禁止"),
 	r(`\bvercel\s+(teams?|domains\s+buy|domains\s+add)\b`, "Vercel のチーム・ドメインの操作は禁止"),
 	r(`\bwrangler\s+(domains?|zones?|login|logout|whoami)\b`, "Cloudflare のドメイン・ログインの操作は禁止"),
-	r(`\bwrangler\s+(deploy|publish|delete|versions|rollback|d1|kv|r2|queues)\b`, "Cloudflare への操作は wk deploy だけが行う"),
+	// 命令の前の --config・--env、版 (@4)、引用符、行の継続 (\ と改行) をはさんでも止める
+	r(`\bwrangler(@[\w.^~-]+)?["']?(\s|\\\n)+(-([^|;&\n]|\\\n)*\s)?["']?(deploy|publish|delete|versions|rollback|d1|kv|r2|queues)\b`, "Cloudflare への操作は wk deploy だけが行う"),
+	r(`\bwrangler\b[^|;&]*--remote\b`, "本番の Cloudflare につながない (手元のプレビューは --local だけ)"),
 	r(`\bsupabase\b`, "Supabase は使わない"),
 	// 秘密情報を読まない・出さない (鍵は wk が子プロセスの環境変数で渡すだけ)
 	r(`\.config/wakuwaku|\.ssh/|\.aws/|\.config/gh/|hosts\.yml|\.claude\.json|\.credentials|\.netrc|\.git-credentials|credentials\.json|\.dev\.vars`, "秘密情報のファイルに触れない"),
@@ -181,10 +183,20 @@ func postProblem(cmd string, c Context) string {
 	return ""
 }
 
+// localD1 は手元だけの D1 の migration (evaluate の手元プレビュー)。1 つの命令としてちょうどこの形のときだけ通す (前や後ろに何か付けば止まる)
+var localD1 = regexp.MustCompile(`(^|&&|;|[^\\]\n)[ \t]*npx[ \t]+wrangler[ \t]+d1[ \t]+migrations[ \t]+apply[ \t]+DB[ \t]+--local[ \t]*($|&&|;|\n)`)
+
+// addsArgs は、見えている命令にあとから引数 (--remote など) を足せる書き方。混ざっていたら localD1 を通さない
+var addsArgs = regexp.MustCompile(`\bxargs\b|<<|\balias\b|\bfunction\b|\(\s*\)`)
+
 // Bash はコマンドを止めるべきなら理由を返す (止めないなら "")。
 func Bash(cmd string, c Context) string {
+	denied := cmd
+	if !addsArgs.MatchString(cmd) {
+		denied = localD1.ReplaceAllString(cmd, "$1 LOCAL_D1 $2")
+	}
 	for _, rl := range denyRules {
-		if rl.re.MatchString(cmd) {
+		if rl.re.MatchString(denied) {
 			return rl.reason
 		}
 	}
