@@ -19,9 +19,11 @@ wk status                         # プレビューの URL (CLI はリリース�
   手元のプレビュー = main の最新を、この PC で毎回まっさらな D1 で動かしたもの:
   ```bash
   cd ~/src/wakuwaku/<名前> && git pull --ff-only origin main && npm ci
-  rm -rf .wrangler/state && npm run build && npx wrangler d1 migrations apply DB --local
-  sh scripts/limit.sh 2G 2 npx wrangler dev --port 8787 --ip 127.0.0.1 &   # 終わったら必ず止める
+  cd ~/src/wakuwaku/<名前> && rm -rf .wrangler/state && npm run build && npx wrangler d1 migrations apply DB --local
+  cd ~/src/wakuwaku/<名前> && systemd-run --user --scope --quiet --same-dir --slice=heavy.slice -p MemoryMax=2G -p MemorySwapMax=0 -p CPUQuota=200% -- npx wrangler dev --port 8787 --ip 127.0.0.1 &   # 終わったら必ず止める
   ```
+  (アプリへの `cd` は次の命令に残らないので、毎回付ける。最後の行の上限 (メモリ 2G・CPU 2 個分) は `scripts/limit.sh 2G 2` の中身と同じ。
+  工場のフォルダから `scripts/` を含む命令を流すと guard が止めるので、直接書いている。上限は外さない。持ち主の許可 2026-12-23)
   プレビューの URL は `http://localhost:8787/` (Google の戻り先に合わせて localhost)。採点が終わったら wrangler dev を止める
   ログインは Google だけ (2026-12-09)。採点のブラウザは本物の Google に入らない。ログインのあとの画面は、kisekae-closet の `tests/e2e/google-login.ts` と同じ形 (e2e のたびに作る鍵・ORIGIN が `http://localhost:` のときだけ効く `GOOGLE_TEST_JWKS`、wrangler dev に `--var GOOGLE_CLIENT_ID:e2e-client --var "GOOGLE_TEST_JWKS:<公開鍵の JSON>"`) で入って見る。それができないアプリは、ログインの前の画面と単体テストで採点し、そう summary に書く
 
