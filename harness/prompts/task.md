@@ -55,6 +55,7 @@ wk deploy
 git -C $APP worktree remove ~/src/wakuwaku/.wt/<名前>-t<N>
 ```
 `wk deploy` が「中身がいま置いたものと違う (古い版が出ている)」だけで落ちたら、配信の入れ替えが遅れているだけのことがある。先に worktree を片付けて (下の 3 行目) から、もう 1 回だけ `wk deploy` する (12-01 の #93 #103、12-08 の #180)。
+出力のパスが **この task と別のアプリ** (`~/src/wakuwaku/<ほかの名前>`) なら、やり直さない (そのアプリの別の tick の `npm ci` とぶつかる)。すぐ `result: fix` で、detail に出力を書く (12-10 の yume-nikki #276。wk の直しは工場 #43 で頼み済み)。`wk deploy` は引数を無視して本当に動くので、`--help` を付けて試さない。
 それでも、またはほかの理由で `wk deploy` が落ちたら `result: fix` (detail に出力)。merge・deploy まで済んだら `result: ok`。
 
 ## 6. できなかったとき
